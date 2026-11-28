@@ -325,3 +325,9 @@ bun run dev
   `bun install --frozen-lockfile --os='*' --cpu='*' --libc='*'`.
 - `bun run pack` writes the npm packages to `dist/npm`. `build` and `pack` take
   `--version <semver>` to stamp a version other than `package.json`'s.
+- `bun run release` starts the Publish to npm workflow on `master` and follows it. With no
+  argument it asks for patch, minor, major or a version; `bun run release minor` (or `2.1.0`)
+  skips the question. npm trusted publishing only trusts that workflow, so releases can't be
+  published from a local machine. The script needs [gum](https://github.com/charmbracelet/gum),
+  `gh` signed in, and a clean `master` that matches `origin/master`. It asks before it starts the
+  run, and pulls the release commit and tag once the run succeeds.

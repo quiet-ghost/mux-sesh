@@ -35,6 +35,7 @@ Bun only: `bun`, `bun test`, `bun install`, `bun run <script>`, `bunx`. Bun load
 | `bun run build` / `build:all`                                  | compile the binary for this host / every target into `dist/`        |
 | `bun run pack`                                                 | assemble the npm packages from compiled binaries                    |
 | `bun run smoke:binary`                                         | compile and launch the binary in a sandbox                          |
+| `bun run release [bump\|X.Y.Z]`                                | user only: dispatch the npm publish workflow and follow it          |
 | `bun run schema`                                               | regenerate `mux-sesh.schema.json`                                   |
 
 Build only when you need the compiled binary; TypeScript changes need only typecheck and tests.

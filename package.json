@@ -18,6 +18,7 @@
     "build:all": "bun tools/build/build.ts",
     "pack": "bun tools/build/pack.ts",
     "smoke:binary": "bun tools/build/smoke.ts",
+    "release": "tools/release.sh",
     "start": "bun run src/index.tsx",
     "lint": "bun run --bun oxlint --deny-warnings",
     "typecheck": "tsc --noEmit && tsc --noEmit --project tools/build/tsconfig.json && tsc --noEmit --project tools/dev/tsconfig.json && tsc --noEmit --project tools/schema/tsconfig.json",
