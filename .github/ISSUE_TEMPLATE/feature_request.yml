@@ -1,0 +1,38 @@
+name: Feature request
+description: Suggest a new feature or a change to how mux-sesh works
+title: 'feature: '
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. Please check [existing issues](https://github.com/quiet-ghost/mux-sesh/issues) first, and add a 👍 to one that already covers it.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would it solve?
+      description: The workflow you're trying to do and what gets in the way today.
+      placeholder: To put pinned sessions in order, I have to unpin and re-pin them one by one.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to happen?
+      description: How you'd expect it to work. Keys, settings or screens are all welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you've tried (optional)
+  - type: dropdown
+    id: backend
+    attributes:
+      label: Backend
+      description: Which backend you use it with.
+      options:
+        - Herdr
+        - tmux
+        - Both
+        - Not sure
