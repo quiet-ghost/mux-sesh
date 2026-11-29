@@ -18,7 +18,7 @@ const workspaces = [
 const alpha: PinnedSession = { kind: 'herdr', workspaceId: 'w1', name: 'alpha' }
 const beta: PinnedSession = { kind: 'herdr', workspaceId: 'w2', name: 'beta' }
 const gone: PinnedSession = { kind: 'name', name: 'gone' }
-const gamma: PinnedSession = { kind: 'name', name: 'gamma' }
+const gamma: PinnedSession = { kind: 'herdr', workspaceId: 'w3', name: 'gamma' }
 
 // The pinned rows in the order the screen lists them.
 function pinnedRows(frame: string): string[] {
