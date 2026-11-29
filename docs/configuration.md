@@ -280,8 +280,9 @@ workspace ID, so it stays pinned whatever its label:
 `name` is the label it had when pinned, shown in Settings. Herdr names a workspace that has no
 custom name after its root pane's directory, so pinning one also gives it that name as a custom
 name: it no longer changes when you `cd`. Rename it to change it. A plain name in the list pins
-every session with that name, Herdr workspaces included; pins written before 2.0.3 are names, so
-press `ctrl+f` twice on a Herdr workspace to pin it by ID.
+every session with that name, Herdr workspaces included. Pins saved before 2.0.3 are names: on
+launch, a name only one Herdr workspace has moves to that workspace's ID in the same place, and its
+name is fixed. A name several sessions share stays a name pin; `ctrl+f` twice pins one by ID.
 
 `zoxide_mode` controls how zoxide influences project discovery:
 
