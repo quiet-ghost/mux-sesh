@@ -81,6 +81,10 @@ soon as they change; the value is muted while it is the default. `←` / `→` c
 number in place, `enter` opens a picker or editor, and `ctrl+r` puts back the default (lists and
 rules are not reset this way). See [keybindings.md](keybindings.md#dialogs).
 
+You can also skip the Settings list: type in the command palette and matching settings are listed
+under **Settings**, after the commands, with their current value. `enter` opens one as Settings
+would, and `esc` from it steps back to Settings on that row.
+
 Project folders, Hidden sessions and Pinned sessions open as a list with one row per entry. Each
 row shows what the entry does now: a folder's project count (or `missing`), how many live sessions
 a pattern hides (`hides 2`), or `not running` for a pin with no session. Add, edit, remove and

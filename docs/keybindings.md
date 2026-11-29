@@ -9,7 +9,8 @@ action before its key, such as `search i` or `commands ctrl+p`. Screen actions s
 and actions on the selected row sit on the right, next to the version. The footer lists only
 actions that are available right now, and an unavailable key says why instead of doing
 something else. Every action is also in the command palette (`ctrl+p`, everywhere except the
-New screen), which lists every key of an action, such as `d / ctrl+x d`. While the prefix key
+New screen), which lists every key of an action, such as `d / ctrl+x d`. Typing there also finds
+settings, which open as they would from Settings. While the prefix key
 waits for its second key, the footer shows `prefix ctrl+x …`.
 
 The action tables on this page are checked against the action catalog by the test suite.

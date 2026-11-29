@@ -6,11 +6,16 @@ All notable changes to mux-sesh are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.0.4] — 2026-11-29
+
 ### Added
 
 - Move a pinned session up or down straight from the session list with `shift+up` / `shift+down`,
   or **Move pin up** / **Move pin down** in the command palette. In standard mode this works while
   the search is empty.
+- The command palette (`ctrl+p`) finds settings as you type, listed under **Settings** with their
+  current value. `enter` opens the setting directly, as Settings would; no need to open Settings
+  and search again.
 
 ### Fixed
 

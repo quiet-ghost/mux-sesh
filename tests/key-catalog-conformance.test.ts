@@ -575,6 +575,7 @@ function pressDialog(dialog: DialogCase, input: DialogPress['input']): DialogOut
     filteredCommandEntries: [],
     commandsCursor: 0,
     setCommandsCursor: notADialogAction,
+    openSettingsModal: notADialogAction,
     filteredSettingsEntries: row ? [row] : [],
     settingsCursor: 0,
     setSettingsCursor: record('settings-move'),

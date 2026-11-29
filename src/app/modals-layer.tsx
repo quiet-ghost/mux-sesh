@@ -2,7 +2,7 @@ import type { TextareaRenderable } from '@opentui/core'
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
 import type { SettingsEntry, SettingsOption, SettingsFieldId } from '../settings/settings-catalog'
 import { getSettingEditorDescription } from '../settings/settings-view'
-import type { CommandEntry } from '../ui/CommandsModal'
+import type { PaletteEntry } from './command-search'
 import type { ModalState } from './modals'
 import type { SettingPaneState } from './setting-panes'
 import { syncTextareaValue } from './textarea'
@@ -25,7 +25,7 @@ interface Props {
   columns: number
   rows: number
   configPath: string
-  filteredCommandEntries: CommandEntry[]
+  filteredCommandEntries: PaletteEntry[]
   commandsCursor: number
   commandsSearchQuery: string
   setCommandsCursor: Dispatch<SetStateAction<number>>

@@ -12,8 +12,8 @@ import {
   getCommandEntries,
   type ActionBackend,
   type ActionContext,
-  type CommandEntry,
 } from './action-catalog'
+import type { PaletteEntry } from './command-search'
 import type { ModalState } from './modals'
 import { PendingClose } from './pending-close'
 import { splitVisibleSessions } from './screen-layout'
@@ -26,7 +26,7 @@ interface SessionCommandState {
   selectedAgentSession: Item | undefined
   selectedPrimaryItem: Item | undefined
   actionContext: ActionContext
-  filteredCommandEntries: CommandEntry[]
+  filteredCommandEntries: PaletteEntry[]
 }
 
 interface SettingsState {
@@ -46,7 +46,8 @@ export function getSessionCommandState(
   commandsSearchQuery: string,
   backend: ActionBackend | null = null,
   marked: ReadonlyMap<string, Item> = NO_MARKS,
-  pendingClose: PendingClose = PendingClose.none
+  pendingClose: PendingClose = PendingClose.none,
+  paletteSettings: readonly SettingsEntry[] = []
 ): SessionCommandState {
   const sessionSplit =
     viewMode === ViewMode.Sessions
@@ -85,9 +86,23 @@ export function getSessionCommandState(
     actionContext,
     filteredCommandEntries: filterCommandEntries(
       getCommandEntries(actionContext),
-      commandsSearchQuery
+      commandsSearchQuery,
+      paletteSettings
     ),
   }
+}
+
+// The settings the command palette searches: only while it is open with a query, so the list is
+// not built on every frame.
+export function getPaletteSettings(
+  config: Config | null,
+  modalState: ModalState,
+  commandsSearchQuery: string,
+  homeDir: string
+): SettingsEntry[] {
+  return config && modalState?.type === 'commands' && commandsSearchQuery.trim() !== ''
+    ? getSettingsEntries(config, homeDir)
+    : []
 }
 
 export function getSettingsState(

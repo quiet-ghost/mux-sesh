@@ -1,6 +1,11 @@
 import type { TextareaRenderable } from '@opentui/core'
 import type { CommandEntry } from '../app/action-catalog'
-import { getCommandLabelMatches, rankCommandEntries } from '../app/command-search'
+import {
+  getCommandLabelMatches,
+  rankPaletteEntries,
+  type PaletteEntry,
+} from '../app/command-search'
+import type { SettingsEntry } from '../settings/settings-catalog'
 import { useTheme } from '../styles/theme'
 import { useTextareaFocus } from './use-textarea-focus'
 import {
@@ -31,27 +36,32 @@ export type { CommandEntry, CommandId } from '../app/action-catalog'
 type CommandRow =
   | { kind: 'gap'; key: string }
   | { kind: 'heading'; key: string; category: string }
-  | { kind: 'entry'; key: string; entry: CommandEntry; index: number }
+  | { kind: 'entry'; key: string; entry: PaletteEntry; index: number }
 
 interface Props {
   columns: number
   rows: number
-  entries: CommandEntry[]
+  entries: PaletteEntry[]
   cursor: number
   searchQuery: string
   textareaRef: { current: TextareaRenderable | null }
   onContentChange: () => void
 }
 
-export function filterCommandEntries(entries: CommandEntry[], query: string): CommandEntry[] {
-  return rankCommandEntries(entries, query)
+// Settings join the commands once something is typed.
+export function filterCommandEntries(
+  entries: readonly CommandEntry[],
+  query: string,
+  settings: readonly SettingsEntry[] = []
+): PaletteEntry[] {
+  return rankPaletteEntries(entries, settings, query)
 }
 
-export function getCommandEntryKey(entry: CommandEntry): string {
-  return `${entry.category}:${entry.id}`
+export function getCommandEntryKey(entry: PaletteEntry): string {
+  return `${entry.category}:${entry.kind}:${entry.id}`
 }
 
-function getCommandRows(entries: CommandEntry[]): CommandRow[] {
+function getCommandRows(entries: PaletteEntry[]): CommandRow[] {
   return entries.flatMap((entry, index): CommandRow[] => {
     const key = getCommandEntryKey(entry)
     const row: CommandRow = { kind: 'entry', key, entry, index }

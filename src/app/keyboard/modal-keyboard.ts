@@ -18,17 +18,19 @@ import type { SettingPaneView } from '../setting-panes'
 import { CloseReceipt, type CleanupBatch } from '../../sessions/cleanup-batch'
 import {
   getSettingCollection,
+  SETTINGS_LIST,
   type SettingCollection,
   type SettingsEntry,
   type SettingsOption,
 } from '../../settings/settings-catalog'
 import type { IconsFormAction, IconsFormEntry, IconsFormRow } from '../../settings/settings-icons'
 import type { CommandEntry } from '../../ui/CommandsModal'
+import type { PaletteEntry } from '../command-search'
 import { clampCursorIndex } from '../../ui/list-window'
 
 interface ModalKeyboardContext {
   modalState: ModalState
-  filteredCommandEntries: CommandEntry[]
+  filteredCommandEntries: PaletteEntry[]
   commandsCursor: number
   setCommandsCursor: (cursor: (current: number) => number) => void
   filteredSettingsEntries: SettingsEntry[]
@@ -40,6 +42,7 @@ interface ModalKeyboardContext {
   settingOptionsCursor: number
   setSettingOptionsCursor: (cursor: (current: number) => number) => void
   closeModal: () => void
+  openSettingsModal: () => void
   openSettingOptions: (field: SettingsEntry['id']) => void
   openSettingEditor: (field: SettingsEntry['id']) => void
   isOptionSetting: (field: SettingsEntry['id']) => boolean
@@ -73,14 +76,14 @@ interface KeyboardInput {
   shift?: boolean
 }
 
-function openSetting(ctx: ModalKeyboardContext, entry: SettingsEntry) {
-  if (ctx.isOptionSetting(entry.id)) {
-    ctx.openSettingOptions(entry.id)
+function openSetting(ctx: ModalKeyboardContext, field: SettingsEntry['id']) {
+  if (ctx.isOptionSetting(field)) {
+    ctx.openSettingOptions(field)
 
     return
   }
 
-  const collection = getSettingCollection(entry.id)
+  const collection = getSettingCollection(field)
 
   if (collection) {
     ctx.openSettingPane(collection)
@@ -88,7 +91,17 @@ function openSetting(ctx: ModalKeyboardContext, entry: SettingsEntry) {
     return
   }
 
-  ctx.openSettingEditor(entry.id)
+  ctx.openSettingEditor(field)
+}
+
+// A setting run from the palette opens as Settings opens it, over Settings with its row selected,
+// so leaving the setting steps back to Settings rather than past it.
+function openPaletteSetting(ctx: ModalKeyboardContext, field: SettingsEntry['id']) {
+  const row = SETTINGS_LIST.findIndex(setting => setting.id === field)
+
+  ctx.openSettingsModal()
+  ctx.setSettingsCursor(() => Math.max(row, 0))
+  openSetting(ctx, field)
 }
 
 // Settings saves one row change at a time, so the next change starts from the saved value.
@@ -125,7 +138,7 @@ function handleSettingsKey(
 
       return true
     case 'settings-open':
-      if (entry) openSetting(ctx, entry)
+      if (entry) openSetting(ctx, entry.id)
 
       return true
     case 'settings-reset':
@@ -306,6 +319,12 @@ export function handleModalKeyboard(key: KeyboardInput, ctx: ModalKeyboardContex
       const command = ctx.filteredCommandEntries[ctx.commandsCursor]
 
       if (!command) {
+        return true
+      }
+
+      if (command.kind === 'setting') {
+        openPaletteSetting(ctx, command.id)
+
         return true
       }
 

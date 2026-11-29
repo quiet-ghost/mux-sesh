@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useAppCoreState } from './core-state'
 import { useAutoUpdateScheduler, useAppBehaviors, usePendingCloseReset } from './app-hooks'
 import { createAppControls } from './modal-controls'
-import { getSessionCommandState, getSettingsState } from './view-state'
+import { getPaletteSettings, getSessionCommandState, getSettingsState } from './view-state'
 import { FocusOwner } from './focus-owner'
 import { useDetailsInspector } from './inspector'
 import { useAppKeyboard } from './keyboard/use-app-keyboard'
@@ -159,7 +159,8 @@ export function useAppController(invocationCwd: string, services: AppServices = 
     commandsSearchQuery,
     backend,
     markedItems,
-    pendingClose
+    pendingClose,
+    getPaletteSettings(config, modalState, commandsSearchQuery, homeDir)
   )
 
   usePendingCloseReset(pendingClose, selectedPrimaryItem, modalState !== null, setPendingClose)
