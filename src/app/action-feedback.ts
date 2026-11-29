@@ -624,7 +624,7 @@ interface PinHandlerOptions extends SettingsHandlerOptions {
 
 // Herdr names a workspace without a custom name after its directory, so pinning one also fixes
 // its current name: the pin follows the workspace ID, and the name no longer changes on `cd`.
-async function fixHerdrName(
+export async function fixHerdrName(
   pin: PinnedSession,
   backend: MultiplexerBackend | null
 ): Promise<string | undefined> {

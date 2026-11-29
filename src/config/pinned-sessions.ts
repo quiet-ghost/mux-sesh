@@ -10,6 +10,15 @@ export type PinAfterRename =
   // Another live session still has the old name, so the name pin may be meant for it.
   | { readonly kind: 'ambiguous' }
 
+// `fixed` are the workspaces newly pinned by ID, whose names Herdr should keep from now on.
+export type PinUpgrade =
+  | { readonly kind: 'none' }
+  | {
+      readonly kind: 'upgraded'
+      readonly pins: PinnedSession[]
+      readonly fixed: readonly PinnedSession[]
+    }
+
 export type PinToggle =
   | { readonly kind: 'pinned'; readonly pin: PinnedSession; readonly pins: PinnedSession[] }
   | { readonly kind: 'unpinned'; readonly pins: PinnedSession[] }
@@ -132,6 +141,35 @@ function afterRename(
   return changed ? { kind: 'moved', pinnedSessions: unique(next) } : { kind: 'none' }
 }
 
+// Pins saved before 2.0.3 are names. A name only one row has, and that row a Herdr workspace,
+// can only mean that workspace, so its pin moves to the workspace ID in the same place. A name
+// that several rows share is left alone: it may be meant for any of them.
+function upgrade(pins: readonly PinnedSession[], items: readonly Item[]): PinUpgrade {
+  const pinnedIds = new Set(pins.flatMap(pin => (pin.kind === 'herdr' ? [pin.workspaceId] : [])))
+  const fixed: PinnedSession[] = []
+  let changed = false
+
+  const next = pins.map(pin => {
+    if (pin.kind !== 'name') return pin
+
+    const holders = items.filter(item => item.title === pin.name)
+    const [holder] = holders
+    const workspaceId = holders.length === 1 && holder ? herdrWorkspaceId(holder) : undefined
+
+    if (workspaceId === undefined) return pin
+
+    const byId = herdrWorkspace(workspaceId, pin.name)
+    changed = true
+
+    // Already pinned by ID too (pinned again after 2.0.3): only the duplicate name pin goes.
+    if (!pinnedIds.has(workspaceId)) fixed.push(byId)
+
+    return byId
+  })
+
+  return changed ? { kind: 'upgraded', pins: unique(next), fixed } : { kind: 'none' }
+}
+
 export const PinnedSession = {
   named,
   herdrWorkspace,
@@ -142,4 +180,5 @@ export const PinnedSession = {
   unique,
   toggle,
   afterRename,
+  upgrade,
 } as const
