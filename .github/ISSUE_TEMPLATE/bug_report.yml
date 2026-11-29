@@ -1,0 +1,83 @@
+# Field ids are part of a contract: mux-sesh's crash screen fills them through URL query
+# parameters (src/diagnostics/errors.ts). Rename one only together with that code.
+name: Bug report
+description: Something in mux-sesh doesn't work as it should
+title: 'bug: '
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Please check [existing issues](https://github.com/quiet-ghost/mux-sesh/issues) first.
+
+        Anything you write here is public. Remove paths, session names or tokens you don't want to share.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: What you saw, including any message mux-sesh showed.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open mux-sesh inside Herdr
+        2. Pin a session with ctrl+f
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: mux-sesh version
+      description: Shown in the picker's header, or run `npm ls -g mux-sesh`.
+      placeholder: 2.0.2
+    validations:
+      required: true
+  - type: dropdown
+    id: backend
+    attributes:
+      label: Backend
+      options:
+        - Herdr
+        - tmux
+        - Both
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: backend-version
+    attributes:
+      label: Backend version
+      description: Output of `herdr --version` or `tmux -V`.
+      placeholder: herdr 0.9.5
+  - type: input
+    id: terminal
+    attributes:
+      label: Terminal
+      placeholder: Ghostty 1.2
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: Arch Linux, macOS 26
+  - type: textarea
+    id: config
+    attributes:
+      label: Relevant config (optional)
+      description: The part of `~/.config/mux-sesh/config.json` that matters here.
+      render: json
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics (optional)
+      description: For a crash, the report from the recovery screen (`c` copies it).
+      render: text
