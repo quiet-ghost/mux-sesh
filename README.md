@@ -174,6 +174,23 @@ or set `"search_history": false`. See [Search History](docs/configuration.md#sea
 
 More: [Crash Recovery](docs/workflows.md#crash-recovery).
 
+## Report a bug or request a feature
+
+[Open an issue](https://github.com/quiet-ghost/mux-sesh/issues/new/choose) and pick **Bug report**
+or **Feature request**. Search [existing issues](https://github.com/quiet-ghost/mux-sesh/issues)
+first; a 👍 on one that matches helps decide what comes next.
+
+A useful bug report has:
+
+- what happened, what you expected, and the steps that make it happen
+- the mux-sesh version (in the picker's header), the backend (tmux or Herdr) and its version
+  (`tmux -V` or `herdr --version`), your terminal and OS
+- for a crash, the report from the recovery screen: `o` opens a prefilled issue
+
+Issues are public. Remove paths, session names and anything else you don't want to share; the
+crash report is redacted, but read it before you submit. More:
+[Report A Problem](docs/workflows.md#report-a-problem).
+
 ## Docs
 
 - [Workflows](docs/workflows.md): step-by-step guides for every task
