@@ -31,8 +31,37 @@ describe('crash diagnostics', () => {
     ]) {
       expect(report.summary).not.toContain(secret)
       expect(report.text).not.toContain(secret)
-      expect(issue.searchParams.get('title')).not.toContain(secret)
-      expect(issue.searchParams.get('body')).not.toContain(secret)
+
+      for (const value of issue.searchParams.values()) expect(value).not.toContain(secret)
+    }
+  })
+
+  test('opens the bug report form with environment fields and diagnostics filled in', () => {
+    const error = new Error('render failed')
+    error.stack = 'Error: render failed\n    at render (/app/render.ts:1:2)'
+    const report = DiagnosticReport.capture(error, context)
+    const url = new URL(report.issueUrl)
+
+    expect(url.pathname).toBe('/quiet-ghost/mux-sesh/issues/new')
+    expect(url.searchParams.get('template')).toBe('bug_report.yml')
+    expect(url.searchParams.get('title')).toBe('bug: crash: render failed')
+    expect(url.searchParams.get('version')).toBe('1.2.3')
+    expect(url.searchParams.get('os')).toBe('linux 6.0')
+    expect(url.searchParams.get('terminal')).toBe('ghostty 1.0')
+    expect(url.searchParams.get('diagnostics')).toBe(report.text)
+    // Issue forms ignore `body`, and only environment facts and the redacted report are shared.
+    expect([...url.searchParams.keys()].sort()).toEqual(
+      ['diagnostics', 'os', 'template', 'terminal', 'title', 'version'].sort()
+    )
+  })
+
+  test('keeps the issue form fields to environment facts when context is missing', () => {
+    const url = new URL(DiagnosticReport.capture(new Error('boom'), {}).issueUrl)
+
+    for (const key of ['version', 'os', 'terminal']) {
+      const value = url.searchParams.get(key)
+      expect(value).not.toBeNull()
+      expect(value).not.toBe('')
     }
   })
 
@@ -176,8 +205,7 @@ describe('crash diagnostics', () => {
       report.text,
       report.screen.summary,
       report.screen.text,
-      url.searchParams.get('title'),
-      url.searchParams.get('body'),
+      ...url.searchParams.values(),
     ]) {
       expect(output).not.toContain(secret)
     }
@@ -217,8 +245,9 @@ describe('crash diagnostics', () => {
       expect(output).not.toContain('fixture-link.test')
     }
 
-    expect(url.searchParams.get('body')?.match(/```/g)).toHaveLength(2)
-    expect(url.searchParams.get('body')).toContain(report.text)
+    // The form renders the field as a code block, so a fence in it could break out.
+    expect(url.searchParams.get('diagnostics')).not.toContain('```')
+    expect(url.searchParams.get('diagnostics')).toContain(report.text)
   })
 
   test('keeps Markdown neutralized only in the copied and shared report, not on screen', () => {
@@ -231,9 +260,9 @@ describe('crash diagnostics', () => {
 
     expect(report.summary).toBe(shared)
     expect(report.text).toContain(`Message:\n${shared}`)
-    expect(url.searchParams.get('title')).toBe(`Crash: ${shared}`)
-    expect(url.searchParams.get('body')).toContain(report.text)
-    expect(url.searchParams.get('body')).not.toContain(message)
+    expect(url.searchParams.get('title')).toBe(`bug: crash: ${shared}`)
+    expect(url.searchParams.get('diagnostics')).toContain(report.text)
+    expect(url.searchParams.get('diagnostics')).not.toContain(message)
 
     expect(report.screen.summary).toBe(message)
     expect(report.screen.text).toContain(`Message:\n${message}`)
@@ -267,7 +296,7 @@ describe('crash diagnostics', () => {
     expect(report).toEqual(original)
     expect(report.text).toContain('initial failure')
     expect(report.text).not.toContain('fixture-later')
-    expect(new URL(report.issueUrl).searchParams.get('body')).toContain(report.text)
+    expect(new URL(report.issueUrl).searchParams.get('diagnostics')).toContain(report.text)
   })
 
   test('bounds huge input before capture and keeps malformed Unicode printable', () => {
@@ -294,7 +323,7 @@ describe('crash diagnostics', () => {
     expect(report.text.length).toBeLessThanOrEqual(MAX_DIAGNOSTIC_LENGTH)
     expect(report.text).toContain('mux-sesh: 1.2.3')
     expect(report.text).toContain('Backend: herdr')
-    expect(new URL(report.issueUrl).searchParams.get('body')).toContain('mux-sesh: 1.2.3')
+    expect(new URL(report.issueUrl).searchParams.get('diagnostics')).toContain('mux-sesh: 1.2.3')
   })
 
   test('redacts cwd and home boundaries without including unrelated environment secrets', () => {
@@ -331,6 +360,6 @@ describe('crash diagnostics', () => {
     expect(url.toString().length).toBeLessThanOrEqual(MAX_ISSUE_URL_LENGTH)
     expect(url.hostname).toBe('github.com')
     expect(url.pathname).toBe('/quiet-ghost/mux-sesh/issues/new')
-    expect(url.searchParams.get('body')).toContain('diagnostics truncated')
+    expect(url.searchParams.get('diagnostics')).toContain('diagnostics truncated')
   })
 })

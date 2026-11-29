@@ -154,7 +154,9 @@ describe('shutdown', () => {
       const issueLine = stderr.trim().split('\n').at(-1)
 
       if (!issueLine) throw new Error('Fatal output did not include the sanitized issue URL')
-      expect(new URL(issueLine).searchParams.get('body')).not.toContain('fixture-fatal-secret')
+      expect(new URL(issueLine).searchParams.get('diagnostics')).not.toContain(
+        'fixture-fatal-secret'
+      )
     } finally {
       if (proc.exitCode === null) proc.kill('SIGKILL')
       await proc.exited

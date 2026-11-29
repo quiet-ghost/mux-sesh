@@ -289,9 +289,9 @@ describe('crash screen', () => {
     expect(copied[0]).toContain('（reading "title"） ［items］')
     expect(copied[0]).not.toContain(plain)
 
-    const body = new URL(report.issueUrl).searchParams.get('body')
-    expect(body).toContain('（reading "title"） ［items］')
-    expect(body).not.toContain(plain)
+    const diagnostics = new URL(report.issueUrl).searchParams.get('diagnostics')
+    expect(diagnostics).toContain('（reading "title"） ［items］')
+    expect(diagnostics).not.toContain(plain)
   })
 
   test('shows a scroll indicator only when the report overflows', async () => {
