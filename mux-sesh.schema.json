@@ -241,13 +241,49 @@
     },
     "pinned_sessions": {
       "type": "array",
-      "description": "a list of non-empty strings",
-      "items": { "type": "string", "minLength": 1, "description": "a non-empty string" }
+      "description": "a list of session names or Herdr workspace pin objects",
+      "items": {
+        "anyOf": [
+          { "type": "string", "minLength": 1, "description": "a non-empty string" },
+          {
+            "type": "object",
+            "properties": {
+              "herdr_workspace": {
+                "type": "string",
+                "minLength": 1,
+                "description": "a non-empty string"
+              },
+              "name": { "type": "string", "minLength": 1, "description": "a non-empty string" }
+            },
+            "required": ["herdr_workspace", "name"],
+            "additionalProperties": true,
+            "description": "a Herdr workspace pin object"
+          }
+        ]
+      }
     },
     "pinnedSessions": {
       "type": "array",
-      "description": "a list of non-empty strings",
-      "items": { "type": "string", "minLength": 1, "description": "a non-empty string" }
+      "description": "a list of session names or Herdr workspace pin objects",
+      "items": {
+        "anyOf": [
+          { "type": "string", "minLength": 1, "description": "a non-empty string" },
+          {
+            "type": "object",
+            "properties": {
+              "herdr_workspace": {
+                "type": "string",
+                "minLength": 1,
+                "description": "a non-empty string"
+              },
+              "name": { "type": "string", "minLength": 1, "description": "a non-empty string" }
+            },
+            "required": ["herdr_workspace", "name"],
+            "additionalProperties": true,
+            "description": "a Herdr workspace pin object"
+          }
+        ]
+      }
     },
     "icons": {
       "type": "object",

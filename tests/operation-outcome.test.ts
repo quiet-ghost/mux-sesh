@@ -293,6 +293,16 @@ function settingsOptions(
   }
 }
 
+const ALPHA: Item = {
+  title: 'alpha',
+  desc: '',
+  path: '/fixture/alpha',
+  isSession: true,
+  itemKind: 'tmux',
+  backend: 'tmux',
+  sessionId: '$1',
+}
+
 test('a saved pin whose refresh fails reports the saved pin and retries only the refresh', async () => {
   let refreshes = 0
   const writes: Config[] = []
@@ -308,10 +318,12 @@ test('a saved pin whose refresh fails reports the saved pin and retries only the
     }
   )
 
-  await handleTogglePinnedSessionWithFeedback('alpha', settings.options)
+  await handleTogglePinnedSessionWithFeedback(ALPHA, { ...settings.options, backend: null })
 
   expect(writes).toHaveLength(1)
-  expect(settings.saved.map(config => config.pinnedSessions)).toEqual([['alpha']])
+  expect(settings.saved.map(config => config.pinnedSessions)).toEqual([
+    [{ kind: 'name', name: 'alpha' }],
+  ])
 
   const report = onlyReport(settings.reports)
   expect(report).toMatchObject({ kind: 'partial', retry: { kind: 'refresh' } })
@@ -337,7 +349,7 @@ test('a pin or option whose save fails is reported locally and never rejects', a
     async () => {}
   )
 
-  await handleTogglePinnedSessionWithFeedback('alpha', settings.options)
+  await handleTogglePinnedSessionWithFeedback(ALPHA, { ...settings.options, backend: null })
   await handleSettingOptionSubmitWithFeedback('keybindMode', 'standard', settings.options)
 
   expect(settings.saved).toEqual([])

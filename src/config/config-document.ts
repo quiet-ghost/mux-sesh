@@ -15,6 +15,17 @@ export const NonEmptyText = Schema.String.check(Schema.isMinLength(1)).annotate(
 })
 
 const TextList = Schema.Array(NonEmptyText).annotate({ description: 'a list of non-empty strings' })
+
+// A Herdr workspace pinned by ID; `name` is the label it was pinned under, shown in Settings.
+export const HerdrPinDocument = Schema.Struct({
+  herdr_workspace: NonEmptyText,
+  name: NonEmptyText,
+}).annotate({ description: 'a Herdr workspace pin object' })
+
+const PinnedSessionList = Schema.Array(Schema.Union([NonEmptyText, HerdrPinDocument])).annotate({
+  description: 'a list of session names or Herdr workspace pin objects',
+})
+
 export const Flag = Schema.Boolean.annotate({ description: 'true or false' })
 
 export const PositiveInteger = Schema.Number.check(
@@ -115,7 +126,7 @@ export const ConfigDocument = Schema.Struct({
   ...aliased('search_history', 'searchHistory', Flag),
   ...aliased('dir_length', 'dirLength', PositiveInteger),
   ...aliased('hidden_sessions', 'hiddenSessions', TextList),
-  ...aliased('pinned_sessions', 'pinnedSessions', TextList),
+  ...aliased('pinned_sessions', 'pinnedSessions', PinnedSessionList),
   icons: Schema.optionalKey(Icons),
   ...aliased('default_session', 'defaultSession', SessionDefaults),
   projects: Schema.optionalKey(

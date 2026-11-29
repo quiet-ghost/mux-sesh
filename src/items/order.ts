@@ -1,4 +1,5 @@
 import type { SortOrder } from '../config/config-model'
+import { PinnedSession } from '../config/pinned-sessions'
 import type { Item } from './item'
 import { isAgentSessionItem } from '../agents/session-name'
 import { getLiveSessionSortKey } from './session-groups'
@@ -25,18 +26,26 @@ function isConfiguredSession(item: Item): boolean {
   return item.itemKind === 'configured'
 }
 
-function applyPinnedState(items: Item[], pinnedSessions: readonly string[]): Item[] {
-  const pinnedSet = new Set(pinnedSessions)
-
+function applyPinnedState(items: Item[], pinnedSessions: readonly PinnedSession[]): Item[] {
   return items.map(item => ({
     ...item,
-    isPinned: pinnedSet.has(item.title),
+    isPinned: PinnedSession.isPinned(pinnedSessions, item),
   }))
 }
 
-function splitPinnedItems(items: Item[], pinnedSessions: readonly string[]) {
-  const pinnedItems = pinnedSessions.flatMap(title => items.filter(item => item.title === title))
-  const pinnedSet = new Set(pinnedItems)
+// Pinned rows follow the pin order; a row two pins hold is listed once, at its first pin.
+function splitPinnedItems(items: Item[], pinnedSessions: readonly PinnedSession[]) {
+  const pinnedSet = new Set<Item>()
+
+  const pinnedItems = pinnedSessions.flatMap(pin =>
+    items.filter(item => {
+      if (pinnedSet.has(item) || !PinnedSession.matches(pin, item)) return false
+      pinnedSet.add(item)
+
+      return true
+    })
+  )
+
   const remainingItems = items.filter(item => !pinnedSet.has(item))
 
   return { pinnedItems, remainingItems }
@@ -57,7 +66,7 @@ function sortByGroup(items: Item[], groups: Array<'live' | 'configured'>): Item[
 export function orderSessionItems(
   items: Item[],
   sortOrder: SortOrder = 'live-first',
-  pinnedSessions: readonly string[] = []
+  pinnedSessions: readonly PinnedSession[] = []
 ): Item[] {
   const itemsWithPinnedState = applyPinnedState(items, pinnedSessions)
   const agentItems = itemsWithPinnedState.filter(isAgentSessionItem).sort(compareByTitle)

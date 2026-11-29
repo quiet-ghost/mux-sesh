@@ -12,7 +12,7 @@ import {
   reuseSessionItemIdentities,
 } from '../src/app/inventory-load'
 import { getSessionCommandState, getSettingsState } from '../src/app/view-state'
-import { createAppHandlers, getPinnedSessionsAfterToggle } from '../src/app/action-feedback'
+import { createAppHandlers } from '../src/app/action-feedback'
 import { persistConfigUpdate, runWithErrorToast } from '../src/app/toast-operations'
 import type { ToastInput } from '../src/app/notifications'
 import { OptionPicker } from '../src/app/option-picker'
@@ -385,16 +385,6 @@ describe('app derived helpers', () => {
 })
 
 describe('app operation helpers', () => {
-  test('toggles pinned session names while preserving order', () => {
-    const config = {
-      ...getDefaultConfig('/home/tester'),
-      pinnedSessions: ['main'],
-    }
-
-    expect(getPinnedSessionsAfterToggle(config, 'work')).toEqual(['main', 'work'])
-    expect(getPinnedSessionsAfterToggle(config, 'main')).toEqual([])
-  })
-
   test('reports a refusal as a warning and a backend failure as an error', async () => {
     const showToast = mock((_toast: ToastInput) => {})
 

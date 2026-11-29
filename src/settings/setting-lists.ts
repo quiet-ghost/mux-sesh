@@ -1,5 +1,6 @@
 import { expandHomePath } from '../config'
 import type { Config } from '../config/config-model'
+import { PinnedSession } from '../config/pinned-sessions'
 import type { Item } from '../items/item'
 import { matchesGlob, normalizePathForMatching } from '../util/glob'
 import { toHomeRelativePath } from '../util/path-display'
@@ -10,9 +11,11 @@ import type { ListSettingId } from './settings-catalog'
 export type StringListField = ListSettingId
 
 // What the rows are checked against: live sessions before hidden ones are filtered out, the
-// discovered projects, and whether a folder exists.
+// saved pins (a Herdr pin is running when its workspace is, whatever its label), the discovered
+// projects, and whether a folder exists.
 export interface ListContext {
   readonly liveSessions: readonly Item[]
+  readonly pinnedSessions: readonly PinnedSession[]
   readonly projects: readonly Item[]
   readonly folderExists: (path: string) => boolean
 }
@@ -47,6 +50,7 @@ const SPECS: Record<StringListField, ListSpec> = {
   },
 }
 
+// Pins are listed by name.
 function items(config: Config, field: StringListField): readonly string[] {
   switch (field) {
     case 'projectPaths':
@@ -54,18 +58,45 @@ function items(config: Config, field: StringListField): readonly string[] {
     case 'hiddenSessions':
       return config.hiddenSessions ?? []
     case 'pinnedSessions':
-      return config.pinnedSessions ?? []
+      return (config.pinnedSessions ?? []).map(pin => pin.name)
   }
 }
 
-function withItems(config: Config, field: StringListField, next: string[]): Config {
+// One edit of a field's stored entries. `entry` makes a new entry from typed text and `text`
+// reads one back, so a pin is edited whole and a Herdr pin keeps its workspace ID.
+type EntriesEdit = <T>(
+  entries: readonly T[],
+  entry: (value: string) => T,
+  text: (entry: T) => string
+) => T[] | undefined
+
+function same(value: string): string {
+  return value
+}
+
+function editEntries(
+  config: Config,
+  field: StringListField,
+  edit: EntriesEdit
+): Config | undefined {
   switch (field) {
-    case 'projectPaths':
-      return { ...config, projectPaths: next }
-    case 'hiddenSessions':
-      return { ...config, hiddenSessions: next }
-    case 'pinnedSessions':
-      return { ...config, pinnedSessions: next }
+    case 'projectPaths': {
+      const next = edit(config.projectPaths, same, same)
+
+      return next && { ...config, projectPaths: next }
+    }
+
+    case 'hiddenSessions': {
+      const next = edit(config.hiddenSessions ?? [], same, same)
+
+      return next && { ...config, hiddenSessions: next }
+    }
+
+    case 'pinnedSessions': {
+      const next = edit(config.pinnedSessions ?? [], PinnedSession.named, pin => pin.name)
+
+      return next && { ...config, pinnedSessions: next }
+    }
   }
 }
 
@@ -145,14 +176,16 @@ function put(
     return SettingChange.invalid(`${display(field, duplicate, homeDir)} is already in the list`)
   }
 
-  const current = items(config, field)
-
-  const next =
+  const next = editEntries(config, field, (entries, entry, text) =>
     index === undefined
-      ? [...current, value]
-      : current.map((item, position) => (position === index ? value : item))
+      ? [...entries, entry(value)]
+      : // An unchanged entry is kept as it is, so saving a pin's own name keeps its workspace ID.
+        entries.map((current, position) =>
+          position === index && text(current) !== value ? entry(value) : current
+        )
+  )
 
-  return SettingChange.checked(config, withItems(config, field, next), homeDir)
+  return next ? SettingChange.checked(config, next, homeDir) : SettingChange.unchanged
 }
 
 function add(config: Config, field: StringListField, draft: string, homeDir: string) {
@@ -175,9 +208,11 @@ function remove(
   index: number,
   homeDir: string
 ): SettingChange {
-  const next = items(config, field).filter((_item, position) => position !== index)
+  const next = editEntries(config, field, entries =>
+    entries.filter((_entry, position) => position !== index)
+  )
 
-  return SettingChange.checked(config, withItems(config, field, next), homeDir)
+  return next ? SettingChange.checked(config, next, homeDir) : SettingChange.unchanged
 }
 
 function move(
@@ -187,11 +222,9 @@ function move(
   direction: 1 | -1,
   homeDir: string
 ): SettingChange {
-  const next = SettingChange.moved(items(config, field), index, direction)
+  const next = editEntries(config, field, entries => SettingChange.moved(entries, index, direction))
 
-  return next
-    ? SettingChange.checked(config, withItems(config, field, next), homeDir)
-    : SettingChange.unchanged
+  return next ? SettingChange.checked(config, next, homeDir) : SettingChange.unchanged
 }
 
 function hiddenBy(pattern: string, context: ListContext): readonly Item[] {
@@ -214,7 +247,12 @@ function projectsIn(root: string, context: ListContext): number {
 }
 
 function isRunning(name: string, context: ListContext): boolean {
-  return context.liveSessions.some(item => item.isSession && item.title === name)
+  const pins = context.pinnedSessions.filter(pin => pin.name === name)
+
+  return context.liveSessions.some(
+    item =>
+      item.isSession && (item.title === name || pins.some(pin => PinnedSession.matches(pin, item)))
+  )
 }
 
 function joinNames(names: readonly string[]): string {

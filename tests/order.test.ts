@@ -8,6 +8,7 @@ import {
   getSessionSectionPresentation,
 } from '../src/ui/item-icon'
 import type { Item } from '../src/items/item'
+import { PinnedSession } from '../src/config/pinned-sessions'
 
 describe('item ordering', () => {
   test('keeps duplicate Herdr labels when pinned', () => {
@@ -32,7 +33,7 @@ describe('item ordering', () => {
       },
     ]
 
-    expect(orderSessionItems(items, 'live-first', ['api'])).toHaveLength(2)
+    expect(orderSessionItems(items, 'live-first', [PinnedSession.named('api')])).toHaveLength(2)
   })
 
   test('orders sessions by source when configured-first is requested', () => {
@@ -114,7 +115,10 @@ describe('item ordering', () => {
       { title: 'side', desc: '', path: 'side', isSession: true },
     ]
 
-    const ordered = orderSessionItems(items, 'live-first', ['main', 'missing'])
+    const ordered = orderSessionItems(items, 'live-first', [
+      PinnedSession.named('main'),
+      PinnedSession.named('missing'),
+    ])
 
     expect(ordered.map(item => item.title)).toEqual(['main', 'side', 'work'])
     expect(ordered[0]?.isPinned).toBe(true)

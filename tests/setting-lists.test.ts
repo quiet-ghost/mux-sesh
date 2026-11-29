@@ -3,6 +3,7 @@ import { getDefaultConfig } from '../src/config'
 import { StringList, type ListContext } from '../src/settings/setting-lists'
 import type { Config } from '../src/config/config-model'
 import type { Item } from '../src/items/item'
+import { PinnedSession } from '../src/config/pinned-sessions'
 
 const HOME = '/home/tester'
 
@@ -20,6 +21,7 @@ function project(path: string): Item {
 
 const CONTEXT: ListContext = {
   liveSessions: [live('scratch-1'), live('scratch-notes'), live('api')],
+  pinnedSessions: [],
   projects: [project(`${HOME}/dev/a`), project(`${HOME}/dev/b`), project(`${HOME}/devx/c`)],
   folderExists: path => path === `${HOME}/dev` || path === `${HOME}/empty`,
 }
@@ -61,7 +63,12 @@ describe('string list edits', () => {
     })
 
     expect(
-      StringList.add(config({ pinnedSessions: ['api'] }), 'pinnedSessions', 'api', HOME)
+      StringList.add(
+        config({ pinnedSessions: [PinnedSession.named('api')] }),
+        'pinnedSessions',
+        'api',
+        HOME
+      )
     ).toEqual({ kind: 'invalid', message: 'api is already in the list' })
   })
 
@@ -83,17 +90,20 @@ describe('string list edits', () => {
   })
 
   test('removing and moving keep the other values in order', () => {
-    const before = config({ pinnedSessions: ['a', 'b', 'c'] })
+    const a = PinnedSession.named('a')
+    const b = PinnedSession.named('b')
+    const c = PinnedSession.named('c')
+    const before = config({ pinnedSessions: [a, b, c] })
 
     expect(changed(StringList.remove(before, 'pinnedSessions', 1, HOME)).pinnedSessions).toEqual([
-      'a',
-      'c',
+      a,
+      c,
     ])
 
     expect(changed(StringList.move(before, 'pinnedSessions', 0, 1, HOME)).pinnedSessions).toEqual([
-      'b',
-      'a',
-      'c',
+      b,
+      a,
+      c,
     ])
 
     expect(StringList.move(before, 'pinnedSessions', 0, -1, HOME)).toEqual({ kind: 'unchanged' })
@@ -140,5 +150,47 @@ describe('string list rows', () => {
   test('pins that are not running say so', () => {
     expect(StringList.status('pinnedSessions', 'api', CONTEXT)).toBe('')
     expect(StringList.status('pinnedSessions', 'gone', CONTEXT)).toBe('not running')
+  })
+
+  test('a Herdr pin is listed by name and edited whole, keeping its workspace ID', () => {
+    const herdr = PinnedSession.herdrWorkspace('w3', 'dev')
+    const main = PinnedSession.named('main')
+    const before = config({ pinnedSessions: [main, herdr] })
+
+    expect(StringList.items(before, 'pinnedSessions')).toEqual(['main', 'dev'])
+    expect(changed(StringList.move(before, 'pinnedSessions', 1, -1, HOME)).pinnedSessions).toEqual([
+      herdr,
+      main,
+    ])
+    expect(changed(StringList.remove(before, 'pinnedSessions', 0, HOME)).pinnedSessions).toEqual([
+      herdr,
+    ])
+    expect(StringList.replace(before, 'pinnedSessions', 1, 'dev', HOME)).toEqual({
+      kind: 'unchanged',
+    })
+    // Typing another name pins that name instead.
+    expect(
+      changed(StringList.replace(before, 'pinnedSessions', 1, 'api', HOME)).pinnedSessions
+    ).toEqual([main, PinnedSession.named('api')])
+  })
+
+  test('a Herdr pin is running while its workspace is, whatever its label', () => {
+    const workspace: Item = {
+      title: 'mux-sesh',
+      desc: '',
+      path: '/fixture/dev/mux-sesh',
+      isSession: true,
+      itemKind: 'herdr',
+      backend: 'herdr',
+      sessionId: 'w3',
+    }
+
+    const context: ListContext = {
+      ...CONTEXT,
+      liveSessions: [workspace],
+      pinnedSessions: [PinnedSession.herdrWorkspace('w3', 'dev')],
+    }
+
+    expect(StringList.status('pinnedSessions', 'dev', context)).toBe('')
   })
 })

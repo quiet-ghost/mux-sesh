@@ -6,13 +6,28 @@ All notable changes to mux-sesh are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.0.3] — 2026-11-29
+
+### Fixed
+
+- A pinned Herdr workspace no longer drops out of Pinned when its panes change directory. Herdr
+  workspaces are now pinned by workspace ID (`{ "herdr_workspace": "w3", "name": "api" }` in
+  `pinned_sessions`), and pinning one gives it its current name as a Herdr custom name, so the name
+  stays put on `cd` too. Existing name pins keep working; unpin and pin a Herdr workspace again
+  (`ctrl+f` twice) to pin it by ID.
+
+### Changed
+
+- The crash screen's report link opens the Bug report form, with the mux-sesh version, OS,
+  terminal and the redacted diagnostics filled in.
+
+## [2.0.2] — 2026-11-28
+
 ### Changed
 
 - Releases are published only through npm trusted publishing (OIDC), with signed provenance; no
   npm token is stored for publishing.
 - A release run stops before building when its version is already tagged or published.
-- The crash screen's report link opens the Bug report form, with the mux-sesh version, OS,
-  terminal and the redacted diagnostics filled in.
 
 ## [2.0.1] — 2026-11-28
 

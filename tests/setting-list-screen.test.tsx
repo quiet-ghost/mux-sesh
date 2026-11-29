@@ -6,6 +6,7 @@ import type { LiveWorkspace } from '../src/multiplexer'
 import type { Config } from '../src/config/config-model'
 import { selectedRows } from './fixtures/selection'
 import { renderSessionScreen } from './fixtures/session-screen'
+import { PinnedSession } from '../src/config/pinned-sessions'
 
 type Screen = Awaited<ReturnType<typeof renderSessionScreen>>
 
@@ -311,7 +312,10 @@ describe('Pinned sessions and Project folders lists', () => {
   test('a pin that is not running says so', async () => {
     screen = await renderSessionScreen(
       { width: 100, height: 28 },
-      { workspaces: WORKSPACES, config: { pinnedSessions: ['api', 'gone'] } }
+      {
+        workspaces: WORKSPACES,
+        config: { pinnedSessions: [PinnedSession.named('api'), PinnedSession.named('gone')] },
+      }
     )
 
     await openSetting(screen, 'Pinned sessions')

@@ -3,6 +3,7 @@ import type { LiveWorkspace, WorkspaceRef } from '../src/multiplexer'
 import { renderSessionScreen } from './fixtures/session-screen'
 import { listRow, selectedRowText } from './fixtures/selection'
 import { unsupportedBackend } from './fixtures/fake-backend'
+import { PinnedSession } from '../src/config/pinned-sessions'
 
 function workspace(id: string, title: string): LiveWorkspace {
   return { backend: 'herdr', id, title, path: `/fixture/${title}`, isActive: false, unitCount: 1 }
@@ -184,7 +185,7 @@ describe('the picker starts on the current session', () => {
       { width: 80, height: 20 },
       {
         workspaces,
-        config: { pinnedSessions: ['beta', 'gamma'] },
+        config: { pinnedSessions: [PinnedSession.named('beta'), PinnedSession.named('gamma')] },
         current: async () => GAMMA,
       }
     )

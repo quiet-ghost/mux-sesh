@@ -19,6 +19,7 @@ import {
   getSettingOptions,
   getSettingsEntries,
 } from '../src/settings/settings-view'
+import { PinnedSession } from '../src/config/pinned-sessions'
 
 const decodeJsonText = Schema.decodeUnknownSync(Schema.fromJsonString(Schema.Json))
 
@@ -62,7 +63,12 @@ describe('settings metadata', () => {
 
   test('rows show readable values: theme names, option labels, counts and short paths', () => {
     const entries = getSettingsEntries(
-      { ...config, theme: 'github', sortOrder: 'alphabetical', pinnedSessions: ['a', 'b'] },
+      {
+        ...config,
+        theme: 'github',
+        sortOrder: 'alphabetical',
+        pinnedSessions: [PinnedSession.named('a'), PinnedSession.named('b')],
+      },
       '/home/tester'
     )
 
