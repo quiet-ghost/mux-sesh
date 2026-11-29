@@ -240,8 +240,7 @@ interface CreateSessionInput {
 }
 
 type StartupCommand =
-  | { readonly kind: 'shell' }
-  | { readonly kind: 'command'; readonly command: string }
+  { readonly kind: 'shell' } | { readonly kind: 'command'; readonly command: string }
 
 type LaunchPlan =
   | { readonly kind: 'focus'; readonly target: FocusTarget }
