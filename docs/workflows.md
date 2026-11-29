@@ -305,6 +305,22 @@ to the terminal before exiting with status 1. A process that is killed or crashe
 example `SIGKILL` or a segfault) cannot show either; mux-sesh then has no chance to restore the
 terminal, so run `reset` if it is left in a bad state.
 
+## Report A Problem
+
+Bugs and feature requests go to
+[GitHub issues](https://github.com/quiet-ghost/mux-sesh/issues/new/choose), each with its own form:
+
+- **Bug report:** what happened, what you expected, steps to reproduce, the mux-sesh version (in
+  the picker's header), the backend and its version (`tmux -V` or `herdr --version`), terminal
+  and OS. A config snippet and the crash report are optional.
+- **Feature request:** the problem or workflow it would help, what you'd like to happen, and
+  anything you've tried instead.
+
+Search existing issues first and add a 👍 to a match instead of opening a duplicate. For a
+crash, use `o` on the [recovery screen](#crash-recovery): it opens a prefilled issue with the
+redacted report, and nothing is sent until you confirm. Issues are public, so remove paths,
+session names and tokens you don't want to share.
+
 ## Install From Source
 
 A checkout runs from source with Bun, or compiles the same standalone binary the npm packages ship.
