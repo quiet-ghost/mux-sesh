@@ -51,6 +51,7 @@ export interface KeyboardHandlerContext {
   requestMarkedClose: () => Promise<void>
   toggleMark: (item: Item) => void
   togglePinnedSession: (item: Item) => Promise<void>
+  movePinnedSession: (item: Item, direction: 'up' | 'down') => Promise<void>
   handleSelect: (item: Item) => Promise<void>
   // Runs the frozen launch plan for the highlighted Projects row, the one the footer names.
   launchPlanned: () => Promise<void>
@@ -225,6 +226,20 @@ export function openSelectedRootSession(ctx: KeyboardHandlerContext) {
 export function openSelectedEditTarget(ctx: KeyboardHandlerContext) {
   runAvailableAction(ctx, 'edit-target', item => {
     ctx.runAction(() => ctx.handleEditTarget(item))
+  })
+}
+
+// A filtered list is not in pin order, so pins move only while the search is empty.
+export function movePinnedTarget(ctx: KeyboardHandlerContext, direction: 'up' | 'down') {
+  if (ctx.appMode === AppMode.Search && ctx.searchQuery.trim() !== '') {
+    ctx.showToast({ kind: 'warning', message: 'Clear the search to move pinned sessions' })
+
+    return
+  }
+
+  runAvailableAction(ctx, direction === 'up' ? 'move-pin-up' : 'move-pin-down', item => {
+    if (!item) return
+    ctx.runAction(() => ctx.movePinnedSession(item, direction))
   })
 }
 

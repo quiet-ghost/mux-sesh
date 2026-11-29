@@ -46,6 +46,8 @@ The action tables on this page are checked against the action catalog by the tes
 | `m` / `ctrl+x m` | Mark or unmark the selected row for a batch close                          |
 | `v` / `ctrl+x v` | Toggle details                                                             |
 | `ctrl+f`         | Pin or unpin the selected session (sessions view)                          |
+| `shift+up`       | Move the selected pinned session up in Pinned                              |
+| `shift+down`     | Move the selected pinned session down in Pinned                            |
 | `s` / `ctrl+x s` | Show sessions                                                              |
 | `p` / `ctrl+x p` | Show projects                                                              |
 | `ctrl+x r`       | Rename the selected live session                                           |
@@ -69,10 +71,12 @@ Also in vim mode:
 
 <!-- keys: vim search -->
 
-| Key      | Action                   |
-| -------- | ------------------------ |
-| `enter`  | Open the highlighted row |
-| `ctrl+p` | Command palette          |
+| Key          | Action                                                              |
+| ------------ | ------------------------------------------------------------------- |
+| `enter`      | Open the highlighted row                                            |
+| `ctrl+p`     | Command palette                                                     |
+| `shift+up`   | Move the selected pinned session up in Pinned (empty search only)   |
+| `shift+down` | Move the selected pinned session down in Pinned (empty search only) |
 
 Type to filter, `↑` / `↓` to move, and `esc` to leave search and clear the query.
 
@@ -97,6 +101,8 @@ is the command layer.
 | `ctrl+x g`       | Root session: open the git root of the selected row                        |
 | `ctrl+x shift+r` | Refresh sessions and projects                                              |
 | `ctrl+p`         | Command palette                                                            |
+| `shift+up`       | Move the selected pinned session up in Pinned (empty search only)          |
+| `shift+down`     | Move the selected pinned session down in Pinned (empty search only)        |
 
 Type to filter, `↑` / `↓` to move, `esc` to clear the query, and `ctrl+q` to quit. Standard mode
 has no key for pinning, switching to projects, editing a configured target, or themes; run them

@@ -21,6 +21,7 @@ import {
   toggleMarkTarget,
   toggleDetailsPanel,
   togglePinnedTarget,
+  movePinnedTarget,
   type KeyboardHandlerContext,
   type KeyboardInput,
 } from './shared'
@@ -164,6 +165,12 @@ export function handleNormalMode(
 
       return
     }
+  }
+
+  if (key.shift && (keyName === 'up' || keyName === 'down')) {
+    movePinnedTarget(ctx, keyName)
+
+    return
   }
 
   if (keyName === 'down' || (!isStandard && keyName === 'j')) {

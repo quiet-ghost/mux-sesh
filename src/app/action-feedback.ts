@@ -14,6 +14,8 @@ import type { Dispatch, SetStateAction } from 'react'
 import { AppMode, type ViewMode } from './app-mode'
 import type { Config } from '../config/config-model'
 import type { Item } from '../items/item'
+import { isAgentSessionItem } from '../agents/session-name'
+import { getItemKey } from '../multiplexer/items'
 import type { SettingsFieldId } from '../settings/settings-catalog'
 import type { MultiplexerBackend } from '../multiplexer'
 import { handoffOf } from '../multiplexer/focus-outcome'
@@ -683,6 +685,52 @@ export async function handleTogglePinnedSessionWithFeedback(
   options.showToast({ kind: 'warning', message: warning })
 }
 
+interface MovePinHandlerOptions extends SettingsHandlerOptions {
+  // The session rows as listed, so the neighbour is the pinned row next to it on screen.
+  sessionItems: readonly Item[]
+}
+
+// A successful move shows itself: the row moves. Only a refusal or a failed save says anything.
+export async function handleMovePinnedSessionWithFeedback(
+  item: Item,
+  direction: 'up' | 'down',
+  options: MovePinHandlerOptions
+): Promise<void> {
+  if (!options.config) return
+
+  const pinnedRows = options.sessionItems.filter(row => row.isPinned && !isAgentSessionItem(row))
+  const index = pinnedRows.findIndex(row => getItemKey(row) === getItemKey(item))
+  const neighbor = pinnedRows[direction === 'up' ? index - 1 : index + 1]
+
+  if (index < 0 || !neighbor) {
+    options.showToast({
+      kind: 'warning',
+      message: `'${item.title}' is already ${direction === 'up' ? 'first' : 'last'} in Pinned`,
+    })
+
+    return
+  }
+
+  const pins = PinnedSession.moveNextTo(
+    options.config.pinnedSessions ?? [],
+    item,
+    neighbor,
+    direction
+  )
+
+  if (!pins) return
+
+  const outcome = await persistConfigUpdate(
+    { ...options.config, pinnedSessions: pins },
+    `Moved '${item.title}' ${direction}`,
+    options.saveConfig,
+    options.setConfig,
+    options.refreshItems
+  )
+
+  if (outcome.kind !== 'completed') ActionOutcome.present(outcome, options)
+}
+
 export async function executeAppCommand(
   commandID: Parameters<typeof runCommand>[0],
   options: Parameters<typeof runCommand>[1]
@@ -933,6 +981,21 @@ export function createAppHandlers(options: CreateAppHandlersOptions) {
     )
   }
 
+  async function handleMovePinnedSessionWrapper(item: Item, direction: 'up' | 'down') {
+    await handleMovePinnedSessionWithFeedback(item, direction, {
+      config: options.config,
+      sessionItems: options.sessionItems,
+      saveConfig: options.saveConfig,
+      setConfig: options.setConfig,
+      setSettingEditorError: options.setSettingEditorError,
+      returnToSettings,
+      settingEditorValue: options.settingEditorValue,
+      refreshItems: options.refreshItems,
+      showToast: options.showToast,
+      showOutcome: options.showOutcome,
+    })
+  }
+
   async function handleTogglePinnedSessionWrapper(item: Item) {
     await handleTogglePinnedSessionWithFeedback(item, {
       backend: options.backend,
@@ -965,6 +1028,7 @@ export function createAppHandlers(options: CreateAppHandlersOptions) {
       toggleMark: options.toggleMark,
       markedItems: options.markedItems,
       togglePinnedSession: handleTogglePinnedSessionWrapper,
+      movePinnedSession: handleMovePinnedSessionWrapper,
       setAppMode: options.setAppMode,
       setViewMode: options.setViewMode,
       setAllItems: options.setAllItems,
@@ -998,6 +1062,7 @@ export function createAppHandlers(options: CreateAppHandlersOptions) {
     handleSettingReset,
     handleIconsChange,
     handleTogglePinnedSessionWrapper,
+    handleMovePinnedSessionWrapper,
     executeCommand,
   }
 }

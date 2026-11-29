@@ -96,6 +96,7 @@ interface UseAppKeyboardOptions {
   requestMarkedClose: () => Promise<void>
   toggleMark: (item: Item) => void
   togglePinnedSession: (item: Item) => Promise<void>
+  movePinnedSession: (item: Item, direction: 'up' | 'down') => Promise<void>
   openRenameModal: (item: Item) => void
   openCommandsModal: () => void
   toggleDetails: () => void
@@ -159,6 +160,7 @@ export function useAppKeyboard(options: UseAppKeyboardOptions) {
     requestMarkedClose: options.requestMarkedClose,
     toggleMark: options.toggleMark,
     togglePinnedSession: options.togglePinnedSession,
+    movePinnedSession: options.movePinnedSession,
     handleSelect: options.handleSelect,
     launchPlanned: options.launchPlanned,
     launchProjectRow: options.launchProjectRow,

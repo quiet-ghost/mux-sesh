@@ -127,14 +127,14 @@ describe('searchable dialog viewports', () => {
       screen = await renderSessionScreen({ width: 60, height: 18 }, { keybindMode })
       await openCommands(screen)
 
-      await pressDown(screen, 12)
+      await pressDown(screen, 14)
       await expectHighlighted(screen, 'catppuccin', 'Refresh')
       await expectDialogFits(screen, 'Commands', 'Search', COMMAND_HINT)
 
       await screen.pressKey('ARROW_UP')
       await expectHighlighted(screen, 'catppuccin', 'Root session')
 
-      for (let index = 0; index < 12; index += 1) await screen.pressKey('ARROW_UP')
+      for (let index = 0; index < 14; index += 1) await screen.pressKey('ARROW_UP')
       await expectHighlighted(screen, 'catppuccin', 'Search')
       await expectDialogFits(screen, 'Commands', 'Search', COMMAND_HINT)
     }
@@ -183,7 +183,7 @@ describe('searchable dialog viewports', () => {
   test('filtering Commands keeps the selected command when it still matches', async () => {
     screen = await renderSessionScreen({ width: 60, height: 18 })
     await openCommands(screen)
-    await pressDown(screen, 11)
+    await pressDown(screen, 13)
     await expectHighlighted(screen, 'catppuccin', 'Root session')
 
     await screen.replaceQuery('session')

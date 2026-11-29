@@ -87,6 +87,11 @@ const PLAIN: readonly Press[] = [
   { label: 'down', input: { name: 'down' } },
 ]
 
+const ARROWS = {
+  up: { label: 'up', input: { name: 'up' } },
+  down: { label: 'down', input: { name: 'down' } },
+} as const
+
 const PRESSES: readonly Press[] = [
   ...PLAIN,
   ...LETTERS.flatMap(name => {
@@ -97,6 +102,8 @@ const PRESSES: readonly Press[] = [
       { label: `shift+${name}`, input: { name, shift: true }, plain },
     ]
   }),
+  { label: 'shift+up', input: { name: 'up', shift: true }, plain: ARROWS.up },
+  { label: 'shift+down', input: { name: 'down', shift: true }, plain: ARROWS.down },
 ]
 
 // Keys that are not catalog actions: quitting (q with any modifier, esc, ctrl+q), the 1–9 quick
@@ -205,6 +212,9 @@ function press(
     requestMarkedClose: recordAsync('kill-session'),
     toggleMark: record('mark-target'),
     togglePinnedSession: recordAsync('toggle-pin-session'),
+    movePinnedSession: async (_item, direction) => {
+      actions.add(direction === 'up' ? 'move-pin-up' : 'move-pin-down')
+    },
     handleSelect: recordAsync('select'),
     launchPlanned: recordAsync('select'),
     launchProjectRow: recordAsync('select'),

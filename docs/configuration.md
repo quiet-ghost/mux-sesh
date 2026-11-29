@@ -268,7 +268,8 @@ Pinned sessions stay at the top in every order.
 ### Pinned Sessions
 
 `ctrl+f` pins or unpins the selected session; the palette and Settings edit the list too, and its
-order is the order on screen. A tmux session is pinned by name. A Herdr workspace is pinned by its
+order is the order on screen. `shift+up` / `shift+down` move the selected pinned row past its
+neighbour. A tmux session is pinned by name. A Herdr workspace is pinned by its
 workspace ID, so it stays pinned whatever its label:
 
 ```json
