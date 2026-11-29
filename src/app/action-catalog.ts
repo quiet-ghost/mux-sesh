@@ -21,6 +21,8 @@ export type CommandId =
   | 'kill-session'
   | 'mark-target'
   | 'toggle-pin-session'
+  | 'move-pin-up'
+  | 'move-pin-down'
   | 'last-session'
   | 'root-session'
   | 'edit-target'
@@ -86,6 +88,8 @@ const TARGET_ACTIONS: ReadonlySet<ActionId> = new Set<ActionId>([
   'kill-session',
   'mark-target',
   'toggle-pin-session',
+  'move-pin-up',
+  'move-pin-down',
   'root-session',
   'edit-target',
 ])
@@ -110,6 +114,8 @@ const SESSION_PALETTE: readonly CommandId[] = [
   'open-agents',
   'kill-session',
   'toggle-pin-session',
+  'move-pin-up',
+  'move-pin-down',
   'open-settings',
   'open-themes',
   'view-projects',
@@ -131,6 +137,8 @@ const DIRECT_COMMANDS: ReadonlySet<CommandId> = new Set<CommandId>([
   'kill-session',
   'mark-target',
   'toggle-pin-session',
+  'move-pin-up',
+  'move-pin-down',
   'open-settings',
   'open-themes',
 ])
@@ -140,6 +148,8 @@ const KEYWORDS: Partial<Record<CommandId, string>> = {
   'mark-target': 'select batch multiple close',
   'open-themes': 'theme color scheme appearance',
   'toggle-details': 'inspect preview panes windows tabs',
+  'move-pin-up': 'reorder order pinned sort',
+  'move-pin-down': 'reorder order pinned sort',
 }
 
 export function getActionTarget(item: Item | undefined): ActionTarget {
@@ -212,6 +222,18 @@ function pinAvailability(context: ActionContext): ActionAvailability {
   }
 }
 
+// Pinned rows are listed in pin order, so only a pinned row can move. Each direction has its own
+// refusal, so a key's refusal names the move it refused.
+function movePinAvailability(context: ActionContext, direction: 'up' | 'down'): ActionAvailability {
+  const pinned = pinAvailability(context)
+
+  if (pinned.kind === 'unavailable') return pinned
+
+  return getActionTargetItem(context.target)?.isPinned
+    ? AVAILABLE
+    : unavailable(`Pin this session first to move it ${direction}`)
+}
+
 function previousSessionAvailability(backend: ActionBackend | null): ActionAvailability {
   if (!backend) return unavailable('The backend is still loading')
 
@@ -244,6 +266,10 @@ export function getActionAvailability(context: ActionContext, id: ActionId): Act
       return markAvailability(target)
     case 'toggle-pin-session':
       return pinAvailability(context)
+    case 'move-pin-up':
+      return movePinAvailability(context, 'up')
+    case 'move-pin-down':
+      return movePinAvailability(context, 'down')
     case 'root-session':
       return target.kind === 'none' ? unavailable('Select a session or project first') : AVAILABLE
     case 'edit-target':
@@ -327,6 +353,8 @@ const KEY_HINTS: Record<AppMode, Partial<Record<ActionId, KeyHint>>> = {
     'kill-session': vimAndPrefix('d'),
     'mark-target': vimAndPrefix('m'),
     'toggle-pin-session': fixed('ctrl+f'),
+    'move-pin-up': fixed('shift+up'),
+    'move-pin-down': fixed('shift+down'),
     'view-projects': vimAndPrefix('p'),
     'view-sessions': vimAndPrefix('s'),
     'rename-session': prefix('r'),
@@ -340,6 +368,8 @@ const KEY_HINTS: Record<AppMode, Partial<Record<ActionId, KeyHint>>> = {
   [AppMode.Search]: {
     select: fixed('enter'),
     'open-commands': fixed('ctrl+p'),
+    'move-pin-up': fixed('shift+up'),
+    'move-pin-down': fixed('shift+down'),
     'kill-session': standardPrefix('d'),
     'mark-target': standardPrefix('m'),
     'new-session': standardPrefix('n'),
@@ -395,6 +425,10 @@ function getActionTitle(context: ActionContext, id: CommandId): string {
 
     case 'toggle-pin-session':
       return getActionTargetItem(context.target)?.isPinned ? 'Unpin session' : 'Pin session'
+    case 'move-pin-up':
+      return 'Move pin up'
+    case 'move-pin-down':
+      return 'Move pin down'
     case 'open-settings':
       return agents ? 'Settings' : 'Open settings'
     case 'open-themes':

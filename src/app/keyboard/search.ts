@@ -17,6 +17,7 @@ import {
   refreshList,
   toggleMarkTarget,
   toggleDetailsPanel,
+  movePinnedTarget,
   type KeyboardHandlerContext,
   type KeyboardInput,
 } from './shared'
@@ -111,6 +112,12 @@ export function handleSearchMode(
     ctx.setAppMode(AppMode.Normal)
     ctx.setSearchQuery('')
     ctx.setCursor(0)
+
+    return true
+  }
+
+  if (key.shift && (keyName === 'up' || keyName === 'down')) {
+    movePinnedTarget(ctx, keyName)
 
     return true
   }

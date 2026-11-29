@@ -170,6 +170,30 @@ function upgrade(pins: readonly PinnedSession[], items: readonly Item[]): PinUpg
   return changed ? { kind: 'upgraded', pins: unique(next), fixed } : { kind: 'none' }
 }
 
+// Moves the row's pin past the neighbouring pinned row: before it going up, after it going down.
+// Pins of sessions that are not running sit between rows unseen, so a move is relative to the
+// neighbour on screen, not one step in the list. Undefined when either row has no pin.
+function moveNextTo(
+  pins: readonly PinnedSession[],
+  item: Item,
+  neighbor: Item,
+  direction: 'up' | 'down'
+): PinnedSession[] | undefined {
+  const from = pins.findIndex(pin => matches(pin, item))
+  const moving = pins[from]
+
+  if (!moving || pins.findIndex(pin => matches(pin, neighbor)) === from) return undefined
+
+  const rest = pins.filter((_pin, position) => position !== from)
+  const anchor = rest.findIndex(pin => matches(pin, neighbor))
+
+  if (anchor < 0) return undefined
+
+  const at = direction === 'up' ? anchor : anchor + 1
+
+  return [...rest.slice(0, at), moving, ...rest.slice(at)]
+}
+
 export const PinnedSession = {
   named,
   herdrWorkspace,
@@ -181,4 +205,5 @@ export const PinnedSession = {
   toggle,
   afterRename,
   upgrade,
+  moveNextTo,
 } as const

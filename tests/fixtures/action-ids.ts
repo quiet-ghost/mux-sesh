@@ -12,6 +12,8 @@ export const COMMAND_IDS = [
   'kill-session',
   'mark-target',
   'toggle-pin-session',
+  'move-pin-up',
+  'move-pin-down',
   'last-session',
   'root-session',
   'edit-target',

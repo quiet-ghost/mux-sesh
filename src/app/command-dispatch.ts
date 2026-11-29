@@ -21,6 +21,7 @@ interface ExecuteCommandContext {
   toggleMark: (item: Item) => void
   markedItems: ReadonlyMap<string, Item>
   togglePinnedSession: (item: Item) => Promise<void>
+  movePinnedSession: (item: Item, direction: 'up' | 'down') => Promise<void>
   setAppMode: (mode: AppMode) => void
   setViewMode: (mode: ViewMode) => void
   setAllItems: (items: Item[]) => void
@@ -104,6 +105,17 @@ export async function executeCommand(commandID: CommandId, ctx: ExecuteCommandCo
       ) {
         ctx.closeModal()
         await ctx.togglePinnedSession(target.item)
+      }
+
+      return
+    case 'move-pin-up':
+    case 'move-pin-down':
+      if (
+        ctx.viewMode === ViewMode.Sessions &&
+        (target.kind === 'session' || target.kind === 'configured')
+      ) {
+        ctx.closeModal()
+        await ctx.movePinnedSession(target.item, commandID === 'move-pin-up' ? 'up' : 'down')
       }
 
       return

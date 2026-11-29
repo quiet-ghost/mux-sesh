@@ -337,6 +337,7 @@ export function useAppController(invocationCwd: string, services: AppServices = 
     handleSettingReset,
     handleIconsChange,
     handleTogglePinnedSessionWrapper,
+    handleMovePinnedSessionWrapper,
     executeCommand,
   } = createAppHandlers({
     clone: services.clone,
@@ -480,6 +481,7 @@ export function useAppController(invocationCwd: string, services: AppServices = 
     requestMarkedClose,
     toggleMark,
     togglePinnedSession: handleTogglePinnedSessionWrapper,
+    movePinnedSession: handleMovePinnedSessionWrapper,
     openRenameModal,
     openCommandsModal,
     openSettingsModal,

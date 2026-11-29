@@ -90,6 +90,7 @@ function createBaseContext(overrides: Partial<KeyboardHandlerContext>): BaseCont
     requestMarkedClose: mock(async () => {}),
     toggleMark: mock(() => {}),
     togglePinnedSession: mock(async () => {}),
+    movePinnedSession: mock(async () => {}),
     handleSelect: mock(async () => {}),
     launchPlanned: mock(async () => {}),
     launchProjectRow: mock(async () => {}),

@@ -6,6 +6,12 @@ All notable changes to mux-sesh are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Move a pinned session up or down straight from the session list with `shift+up` / `shift+down`,
+  or **Move pin up** / **Move pin down** in the command palette. In standard mode this works while
+  the search is empty.
+
 ### Fixed
 
 - Pins saved before 2.0.3 no longer need pinning again. On the first launch, a name pin that only
