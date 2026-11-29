@@ -6,6 +6,12 @@ All notable changes to mux-sesh are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Pins saved before 2.0.3 no longer need pinning again. On the first launch, a name pin that only
+  one Herdr workspace has moves to that workspace's ID, in the same place in the list, and the
+  workspace's name is fixed. Names shared by several sessions stay name pins.
+
 ## [2.0.3] — 2026-11-29
 
 ### Fixed

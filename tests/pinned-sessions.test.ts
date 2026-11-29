@@ -100,6 +100,58 @@ describe('pinned sessions', () => {
   })
 })
 
+describe('upgrading name pins saved before 2.0.3', () => {
+  test('a name only one Herdr workspace has moves to its ID in the same place', () => {
+    const pins = [
+      PinnedSession.named('boot'),
+      PinnedSession.named('main'),
+      PinnedSession.named('~'),
+    ]
+
+    const items = [herdr('w1', 'boot'), tmux('main'), herdr('w7', '~'), herdrAgent('w7', 'claude')]
+
+    expect(PinnedSession.upgrade(pins, items)).toEqual({
+      kind: 'upgraded',
+      pins: [
+        PinnedSession.herdrWorkspace('w1', 'boot'),
+        PinnedSession.named('main'),
+        PinnedSession.herdrWorkspace('w7', '~'),
+      ],
+      fixed: [PinnedSession.herdrWorkspace('w1', 'boot'), PinnedSession.herdrWorkspace('w7', '~')],
+    })
+  })
+
+  test('a name several rows share, or no row has, is left alone', () => {
+    const pins = [PinnedSession.named('api'), PinnedSession.named('gone')]
+    const items = [herdr('w1', 'api'), herdr('w2', 'api')]
+
+    expect(PinnedSession.upgrade(pins, items)).toEqual({ kind: 'none' })
+    expect(
+      PinnedSession.upgrade([PinnedSession.named('api')], [herdr('w1', 'api'), tmux('api')])
+    ).toEqual({ kind: 'none' })
+  })
+
+  test('a name pin left over from pinning again keeps its place and drops the newer duplicate', () => {
+    const pins = [
+      PinnedSession.named('~'),
+      PinnedSession.named('boot'),
+      PinnedSession.herdrWorkspace('w7', '~'),
+    ]
+
+    expect(PinnedSession.upgrade(pins, [herdr('w7', '~'), tmux('boot')])).toEqual({
+      kind: 'upgraded',
+      pins: [PinnedSession.herdrWorkspace('w7', '~'), PinnedSession.named('boot')],
+      fixed: [],
+    })
+  })
+
+  test('pins already by ID are not touched', () => {
+    const pins = [PinnedSession.herdrWorkspace('w1', 'boot')]
+
+    expect(PinnedSession.upgrade(pins, [herdr('w1', 'renamed')])).toEqual({ kind: 'none' })
+  })
+})
+
 describe('pinned sessions in the config file', () => {
   test('reads names and Herdr pin objects, skipping duplicates and unusable entries', () => {
     const config = normalizeConfig(

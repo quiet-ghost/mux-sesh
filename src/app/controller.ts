@@ -15,6 +15,7 @@ import { createSettingPaneActions } from './setting-pane-actions'
 import { getSettingPaneState } from './setting-panes'
 import { useSessionInventory } from './session-inventory'
 import { useAppStartup } from './startup'
+import { usePinUpgrade } from './pin-upgrade'
 import { useEffectRuntime } from './use-effect-runtime'
 import { useLiveResolvedTheme } from './resolved-theme'
 import { shouldShowDetailPanel, useTerminalSize } from '../ui/terminal-size'
@@ -201,6 +202,17 @@ export function useAppController(invocationCwd: string, services: AppServices = 
     setProjectSourceItems,
     services.startup,
     services.projects
+  )
+
+  usePinUpgrade(
+    startup,
+    config,
+    backend,
+    sessionItems,
+    services.saveConfig,
+    setConfig,
+    showToast,
+    services.onDefect
   )
 
   useAutoUpdateScheduler(config, services.autoUpdate)

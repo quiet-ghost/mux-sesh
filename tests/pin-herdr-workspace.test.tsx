@@ -84,7 +84,8 @@ function sectionOf(frame: string, title: string): string | undefined {
   const row = new RegExp(`[●○] ${title}(\\s|$)`)
 
   for (const line of frame.split('\n')) {
-    const header = /^ (Pinned|Live|Configured)\s*$/.exec(line)
+    // The details panel may share the header's line on a wide screen.
+    const header = /^ (Pinned|Live|Configured)(\s{2,}|$)/.exec(line)
 
     if (header) section = header[1]
     else if (row.test(line)) return section
@@ -99,6 +100,65 @@ afterEach(() => {
   const fixture = screen
   screen = undefined
   fixture?.destroy()
+})
+
+describe('name pins saved before 2.0.3', () => {
+  test('move to their Herdr workspace in place on startup, and the names are fixed', async () => {
+    const entries = workspaces()
+    const herdr = herdrLike(entries)
+
+    screen = await renderSessionScreen(
+      { width: 160, height: 20 },
+      {
+        backend: herdr.backend,
+        saveConfig: herdr.saveConfig,
+        config: {
+          pinnedSessions: [
+            { kind: 'name', name: 'dev' },
+            { kind: 'name', name: 'gone' },
+          ],
+        },
+      }
+    )
+    await screen.settle()
+
+    expect(herdr.saved.map(config => config.pinnedSessions)).toEqual([
+      [
+        { kind: 'herdr', workspaceId: 'w3', name: 'dev' },
+        { kind: 'name', name: 'gone' },
+      ],
+    ])
+    expect(herdr.renames).toEqual([['w3', 'dev']])
+    expect(await screen.frame()).toContain('1 pinned Herdr workspace now stays pinned')
+
+    moveDirectory(entries, 'w3', '/fixture/dev/mux-sesh')
+    await screen.refresh()
+
+    expect(sectionOf(await screen.frame(), 'dev')).toBe('Pinned')
+  })
+
+  test('a name two workspaces share is left alone', async () => {
+    const entries: FakeWorkspace[] = [
+      { id: 'w1', cwd: '/fixture/a/api' },
+      { id: 'w2', cwd: '/fixture/b/api' },
+      { id: 'w3', cwd: '/fixture/dev', customName: 'dev' },
+    ]
+
+    const herdr = herdrLike(entries)
+
+    screen = await renderSessionScreen(
+      { width: 80, height: 20 },
+      {
+        backend: herdr.backend,
+        saveConfig: herdr.saveConfig,
+        config: { pinnedSessions: [{ kind: 'name', name: 'api' }] },
+      }
+    )
+    await screen.settle()
+
+    expect(herdr.saved).toEqual([])
+    expect(herdr.renames).toEqual([])
+  })
 })
 
 describe('pinning a Herdr workspace', () => {
