@@ -29,6 +29,7 @@ import type { IconsFormAction, IconsFormEntry } from '../../settings/settings-ic
 import type { Config } from '../../config/config-model'
 import type { Item } from '../../items/item'
 import type { CommandEntry } from '../../ui/CommandsModal'
+import type { PaletteEntry } from '../command-search'
 import { getActionTargetItem, type ActionContext } from '../action-catalog'
 import { failureKind } from '../action-outcome'
 import type { ShowToast } from '../notifications'
@@ -53,7 +54,7 @@ interface UseAppKeyboardOptions {
   prefixActive: boolean
   prefixTimeoutRef: MutableRefObject<NodeJS.Timeout | null>
   modalState: ModalState
-  filteredCommandEntries: CommandEntry[]
+  filteredCommandEntries: PaletteEntry[]
   commandsCursor: number
   setCommandsCursor: Dispatch<SetStateAction<number>>
   filteredSettingsEntries: SettingsEntry[]
@@ -247,6 +248,7 @@ function handleKey(
       settingOptionsCursor: options.settingOptionsCursor,
       setSettingOptionsCursor: options.setSettingOptionsCursor,
       closeModal: options.closeModal,
+      openSettingsModal: options.openSettingsModal,
       openSettingOptions: options.openSettingOptions,
       openSettingEditor: options.openSettingEditor,
       isOptionSetting: options.isOptionSetting,
