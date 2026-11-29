@@ -11,6 +11,8 @@ All notable changes to mux-sesh are documented here. The format follows
 - Releases are published only through npm trusted publishing (OIDC), with signed provenance; no
   npm token is stored for publishing.
 - A release run stops before building when its version is already tagged or published.
+- The crash screen's report link opens the Bug report form, with the mux-sesh version, OS,
+  terminal and the redacted diagnostics filled in.
 
 ## [2.0.1] — 2026-11-28
 

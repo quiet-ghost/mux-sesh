@@ -4,6 +4,9 @@ import { CURRENT_VERSION } from '../update/version'
 import { MAX_DIAGNOSTIC_INPUT_LENGTH, sanitizeDiagnosticText } from './diagnostic-text'
 
 const ISSUE_URL = 'https://github.com/quiet-ghost/mux-sesh/issues/new'
+
+// The report link fills this issue form's fields by id; see .github/ISSUE_TEMPLATE/bug_report.yml.
+const ISSUE_TEMPLATE = 'bug_report.yml'
 export const MAX_ISSUE_URL_LENGTH = 6000
 export const MAX_DIAGNOSTIC_LENGTH = 12_000
 const REPORT_TRUNCATION = '\n\n... (diagnostics truncated)'
@@ -110,18 +113,28 @@ interface IssueUrl {
   readonly truncated: boolean
 }
 
-function buildIssueUrl(summary: string, text: string): IssueUrl {
+// Already sanitized environment facts for the form's text fields. The backend is a dropdown on
+// the form, which a URL cannot fill; it stays in the diagnostics text instead.
+interface IssueFields {
+  readonly version: string
+  readonly os: string
+  readonly terminal: string
+}
+
+function buildIssueUrl(summary: string, fields: IssueFields, text: string): IssueUrl {
   const url = new URL(ISSUE_URL)
-  url.searchParams.set('title', `Crash: ${summary.slice(0, 160).toWellFormed()}`)
+  url.searchParams.set('template', ISSUE_TEMPLATE)
+  url.searchParams.set('title', `bug: crash: ${summary.slice(0, 160).toWellFormed()}`)
+  url.searchParams.set('version', fields.version)
+  url.searchParams.set('os', fields.os)
+  url.searchParams.set('terminal', fields.terminal)
 
-  const prefix =
-    '## What happened?\n\nPlease add reproduction steps.\n\n## Diagnostics\n\n```text\n'
-
-  const setBody = (value: string): void => {
-    url.searchParams.set('body', `${prefix}${value}\n\`\`\``)
+  // Only the diagnostics shrink to fit; the form renders the field as a code block itself.
+  const setDiagnostics = (value: string): void => {
+    url.searchParams.set('diagnostics', value)
   }
 
-  setBody(text)
+  setDiagnostics(text)
 
   if (url.toString().length <= MAX_ISSUE_URL_LENGTH)
     return { url: url.toString(), truncated: false }
@@ -131,13 +144,13 @@ function buildIssueUrl(summary: string, text: string): IssueUrl {
 
   while (low < high) {
     const middle = Math.ceil((low + high) / 2)
-    setBody(text.slice(0, middle).toWellFormed() + URL_TRUNCATION)
+    setDiagnostics(text.slice(0, middle).toWellFormed() + URL_TRUNCATION)
 
     if (url.toString().length <= MAX_ISSUE_URL_LENGTH) low = middle
     else high = middle - 1
   }
 
-  setBody(text.slice(0, low).toWellFormed() + URL_TRUNCATION)
+  setDiagnostics(text.slice(0, low).toWellFormed() + URL_TRUNCATION)
 
   return { url: url.toString(), truncated: true }
 }
@@ -187,17 +200,20 @@ export const DiagnosticReport = {
       }
 
       const blank = ReportText.of('')
+      const version = field('muxSeshVersion', CURRENT_VERSION)
+      const os = field('os', `${platform()} ${release()}`)
+      const terminal = field('terminal', detectTerminal())
 
       // Keep runtime facts ahead of traces so size-limited reports retain them.
       const lines = [
         ReportText.of('mux-sesh crashed'),
         blank,
         ReportText.of('Environment:'),
-        ReportText.prefix('mux-sesh: ', field('muxSeshVersion', CURRENT_VERSION)),
+        ReportText.prefix('mux-sesh: ', version),
         ReportText.prefix('Bun: ', field('bunVersion', Bun.version)),
-        ReportText.prefix('OS: ', field('os', `${platform()} ${release()}`)),
+        ReportText.prefix('OS: ', os),
         ReportText.prefix('Architecture: ', field('architecture', arch())),
-        ReportText.prefix('Terminal: ', field('terminal', detectTerminal())),
+        ReportText.prefix('Terminal: ', terminal),
         ReportText.prefix('Backend: ', field('backend', detectBackend())),
       ]
 
@@ -256,7 +272,12 @@ export const DiagnosticReport = {
             value.slice(0, MAX_DIAGNOSTIC_LENGTH - REPORT_TRUNCATION.length).toWellFormed() +
             REPORT_TRUNCATION
         )
-      const issue = buildIssueUrl(summary.shared, text.shared)
+
+      const issue = buildIssueUrl(
+        summary.shared,
+        { version: version.shared, os: os.shared, terminal: terminal.shared },
+        text.shared
+      )
 
       return Object.freeze({
         [REPORT_BRAND]: true as const,

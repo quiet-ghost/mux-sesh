@@ -134,7 +134,7 @@ test('headline, clipboard, and browser use the same captured safe report', async
   await act(async () => current.mockInput.pressKey('r'))
   expect(copied).toEqual([report.text])
   expect(opened).toEqual([report.issueUrl])
-  expect(new URL(opened[0]).searchParams.get('body')).toContain(report.text)
+  expect(new URL(opened[0]).searchParams.get('diagnostics')).toContain(report.text)
   expect(retries).toBe(1)
 })
 

@@ -289,8 +289,9 @@ the UI itself fails, a recovery screen shows a diagnostics report:
 
 - `c` copies the report to the terminal clipboard with OSC 52; terminals do not confirm this,
   so the screen says it was sent, not that it was copied
-- `o` reviews sharing first: confirming with `y` or `enter` opens a prefilled GitHub issue in
-  your browser; `n` or `esc` cancels and sends nothing
+- `o` reviews sharing first: confirming with `y` or `enter` opens the GitHub Bug report form in
+  your browser with the mux-sesh version, OS, terminal and report filled in; `n` or `esc`
+  cancels and sends nothing
 - `r` retries the application UI
 - `q`, `esc`, or `ctrl+c` restores the terminal and exits
 - `↑` / `↓`, `j` / `k`, `pgup` / `pgdn`, `home`, and `end` scroll long reports
