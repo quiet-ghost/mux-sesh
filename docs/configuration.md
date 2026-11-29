@@ -62,7 +62,7 @@ startup check remains the final authority. A complete example is in
 | `search_history`  | `true`                | Rank search matches by what you open; see [Search History](#search-history)  |
 | `dir_length`      | `1`                   | Path depth used when generating session names (a whole number, ≥ 1)          |
 | `hidden_sessions` | none                  | Glob patterns for live sessions to hide                                      |
-| `pinned_sessions` | none                  | Session names kept at the top; `ctrl+f` and the palette edit the list        |
+| `pinned_sessions` | none                  | Sessions kept at the top; see [Pinned Sessions](#pinned-sessions)            |
 | `icons`           | none                  | Row icons: `tmux`, `herdr`, `configured`, `config`, `project`, `opencode`    |
 | `default_session` | none                  | Fallback `startup_command` and `preview_command`                             |
 | `projects`        | none                  | Exact-path project rules                                                     |
@@ -264,6 +264,24 @@ takes the row's place.
 - `alphabetical` sorts projects and sessions alphabetically
 
 Pinned sessions stay at the top in every order.
+
+### Pinned Sessions
+
+`ctrl+f` pins or unpins the selected session; the palette and Settings edit the list too, and its
+order is the order on screen. A tmux session is pinned by name. A Herdr workspace is pinned by its
+workspace ID, so it stays pinned whatever its label:
+
+```json
+{
+  "pinned_sessions": ["dotfiles", { "herdr_workspace": "w3", "name": "api" }]
+}
+```
+
+`name` is the label it had when pinned, shown in Settings. Herdr names a workspace that has no
+custom name after its root pane's directory, so pinning one also gives it that name as a custom
+name: it no longer changes when you `cd`. Rename it to change it. A plain name in the list pins
+every session with that name, Herdr workspaces included; pins written before 2.0.3 are names, so
+press `ctrl+f` twice on a Herdr workspace to pin it by ID.
 
 `zoxide_mode` controls how zoxide influences project discovery:
 
