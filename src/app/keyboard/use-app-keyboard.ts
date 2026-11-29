@@ -95,7 +95,7 @@ interface UseAppKeyboardOptions {
   requestKillSession: (item: Item) => void
   requestMarkedClose: () => Promise<void>
   toggleMark: (item: Item) => void
-  togglePinnedSession: (sessionName: string) => Promise<void>
+  togglePinnedSession: (item: Item) => Promise<void>
   openRenameModal: (item: Item) => void
   openCommandsModal: () => void
   toggleDetails: () => void

@@ -36,6 +36,12 @@ export interface ProjectWildcard {
   previewCommand?: string
 }
 
+// A name pin keeps every session with that title on top. A Herdr pin follows one workspace by ID,
+// whatever its label, and keeps the name it was pinned under for Settings.
+export type PinnedSession =
+  | { readonly kind: 'name'; readonly name: string }
+  | { readonly kind: 'herdr'; readonly workspaceId: string; readonly name: string }
+
 export interface Config {
   backend?: BackendPreference
   projectPaths: string[]
@@ -48,7 +54,7 @@ export interface Config {
   searchHistory?: boolean
   dirLength?: number
   hiddenSessions?: string[]
-  pinnedSessions?: string[]
+  pinnedSessions?: PinnedSession[]
   zoxideMode?: ZoxideMode
   sortOrder?: SortOrder
   theme?: string

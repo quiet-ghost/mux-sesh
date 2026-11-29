@@ -22,7 +22,7 @@ import type { CloneServices } from '../sessions/clone-plan'
 import type { LaunchPreview } from '../sessions/launch-plan'
 import { requestShutdown } from '../lifecycle/shutdown'
 import { getHomeDir } from '../config/paths'
-import { movePinAfterRename } from '../config/pinned-sessions'
+import { PinnedSession } from '../config/pinned-sessions'
 import type { CleanupBatch, CloseReceipt } from '../sessions/cleanup-batch'
 import { CleanupPlan } from '../sessions/cleanup-plan'
 import { getSettingEditorTitle } from '../settings/settings-catalog'
@@ -259,7 +259,7 @@ export async function handleRenameSubmitWithFeedback(
   const noun = workspaceNoun(options.backend.kind)
 
   const pin = options.config
-    ? movePinAfterRename(
+    ? PinnedSession.afterRename(
         options.config.pinnedSessions ?? [],
         renameTarget,
         outcome.target.title,
@@ -618,40 +618,69 @@ function iconsChangeMessage(change: IconsChange, config: Config): string {
   }
 }
 
-export function getPinnedSessionsAfterToggle(config: Config, sessionName: string): string[] {
-  const pinnedSessions = config.pinnedSessions ?? []
+interface PinHandlerOptions extends SettingsHandlerOptions {
+  backend: MultiplexerBackend | null
+}
 
-  return pinnedSessions.includes(sessionName)
-    ? pinnedSessions.filter(pinnedSession => pinnedSession !== sessionName)
-    : [...pinnedSessions, sessionName]
+// Herdr names a workspace without a custom name after its directory, so pinning one also fixes
+// its current name: the pin follows the workspace ID, and the name no longer changes on `cd`.
+async function fixHerdrName(
+  pin: PinnedSession,
+  backend: MultiplexerBackend | null
+): Promise<string | undefined> {
+  if (pin.kind !== 'herdr' || backend?.kind !== 'herdr') return undefined
+
+  try {
+    await backend.rename({ backend: 'herdr', id: pin.workspaceId, title: pin.name }, pin.name)
+
+    return undefined
+  } catch (cause) {
+    if (!isExpectedActionFailure(cause)) throw cause
+
+    return cause.message
+  }
 }
 
 export async function handleTogglePinnedSessionWithFeedback(
-  sessionName: string,
-  options: SettingsHandlerOptions
+  item: Item,
+  options: PinHandlerOptions
 ): Promise<void> {
   if (!options.config) {
     return
   }
 
-  const pinnedSessions = getPinnedSessionsAfterToggle(options.config, sessionName)
+  const toggle = PinnedSession.toggle(options.config.pinnedSessions ?? [], item)
 
   const nextConfig = {
     ...options.config,
-    pinnedSessions,
+    pinnedSessions: toggle.pins,
   }
-
-  const isPinned = pinnedSessions.includes(sessionName)
 
   const outcome = await persistConfigUpdate(
     nextConfig,
-    `Session '${sessionName}' ${isPinned ? 'pinned' : 'unpinned'}`,
+    `Session '${item.title}' ${toggle.kind}`,
     options.saveConfig,
     options.setConfig,
     options.refreshItems
   )
 
-  ActionOutcome.present(outcome, options)
+  // The name is fixed only once the pin is saved, even if the list then failed to refresh.
+  const nameFailure =
+    toggle.kind === 'pinned' && outcome.kind !== 'failed'
+      ? await fixHerdrName(toggle.pin, options.backend)
+      : undefined
+
+  if (nameFailure === undefined) {
+    ActionOutcome.present(outcome, options)
+
+    return
+  }
+
+  const pinned = `Session '${item.title}' pinned`
+  const warning = `${pinned}, but its name may still follow its directory: Herdr did not keep the name (${nameFailure}). Rename it to fix the name.`
+
+  if (outcome.kind !== 'completed') ActionOutcome.present(outcome, options)
+  options.showToast({ kind: 'warning', message: warning })
 }
 
 export async function executeAppCommand(
@@ -904,8 +933,9 @@ export function createAppHandlers(options: CreateAppHandlersOptions) {
     )
   }
 
-  async function handleTogglePinnedSessionWrapper(sessionName: string) {
-    await handleTogglePinnedSessionWithFeedback(sessionName, {
+  async function handleTogglePinnedSessionWrapper(item: Item) {
+    await handleTogglePinnedSessionWithFeedback(item, {
+      backend: options.backend,
       config: options.config,
       saveConfig: options.saveConfig,
       setConfig: options.setConfig,

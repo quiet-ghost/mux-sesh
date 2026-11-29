@@ -50,7 +50,7 @@ export interface KeyboardHandlerContext {
   requestKillSession: (item: Item) => void
   requestMarkedClose: () => Promise<void>
   toggleMark: (item: Item) => void
-  togglePinnedSession: (sessionName: string) => Promise<void>
+  togglePinnedSession: (item: Item) => Promise<void>
   handleSelect: (item: Item) => Promise<void>
   // Runs the frozen launch plan for the highlighted Projects row, the one the footer names.
   launchPlanned: () => Promise<void>
@@ -231,6 +231,6 @@ export function openSelectedEditTarget(ctx: KeyboardHandlerContext) {
 export function togglePinnedTarget(ctx: KeyboardHandlerContext) {
   runAvailableAction(ctx, 'toggle-pin-session', item => {
     if (!item) return
-    ctx.runAction(() => ctx.togglePinnedSession(item.title))
+    ctx.runAction(() => ctx.togglePinnedSession(item))
   })
 }

@@ -235,6 +235,7 @@ function fieldLine(
 function listContext(input: SettingPaneInput): ListContext {
   return {
     liveSessions: input.liveSessions,
+    pinnedSessions: input.config?.pinnedSessions ?? [],
     projects: input.projects,
     folderExists: input.folderExists ?? folderExists,
   }

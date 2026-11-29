@@ -11,6 +11,7 @@ import {
 } from '../src/config'
 import { getListedSessionItems, mergeSessionItems } from '../src/config/listed-sessions'
 import { resolveProjectSession } from '../src/config/session-rules'
+import { PinnedSession } from '../src/config/pinned-sessions'
 
 describe('config normalization', () => {
   test('maps snake_case fields and keeps explicit false values', () => {
@@ -133,7 +134,10 @@ describe('config normalization', () => {
     expect(config.autoUpdate).toBe(false)
     expect(config.dirLength).toBe(3)
     expect(config.hiddenSessions).toEqual(['scratch', 'tmp*'])
-    expect(config.pinnedSessions).toEqual(['main', 'work'])
+    expect(config.pinnedSessions).toEqual([
+      PinnedSession.named('main'),
+      PinnedSession.named('work'),
+    ])
     expect(config.icons).toEqual({
       tmux: 'T',
       herdr: '',

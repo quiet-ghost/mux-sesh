@@ -7,6 +7,7 @@ import type { BackendKind, MultiplexerBackend, WorkspaceRef } from '../src/multi
 import type { Config } from '../src/config/config-model'
 import type { Item } from '../src/items/item'
 import { unsupportedBackend } from './fixtures/fake-backend'
+import { PinnedSession } from '../src/config/pinned-sessions'
 
 function renameBackend(
   kind: BackendKind,
@@ -99,18 +100,25 @@ test('a failed rename keeps the draft open and says the name is unchanged', asyn
 
 test('a pin on the renamed session follows it when the old name was unambiguous', async () => {
   const target = session('tmux', '$3', 'alpha')
-  const config = { ...getDefaultConfig('/fixture'), pinnedSessions: ['alpha', 'other'] }
+
+  const config = {
+    ...getDefaultConfig('/fixture'),
+    pinnedSessions: [PinnedSession.named('alpha'), PinnedSession.named('other')],
+  }
+
   const backend = renameBackend('tmux', async (ref: WorkspaceRef) => ({ ...ref, title: 'beta' }))
   const run = harness(backend, config, [target, session('tmux', '$4', 'other')])
 
   await run.submit(target, 'beta')
 
-  expect(run.saved.map(saved => saved.pinnedSessions)).toEqual([['beta', 'other']])
+  expect(run.saved.map(saved => saved.pinnedSessions)).toEqual([
+    [PinnedSession.named('beta'), PinnedSession.named('other')],
+  ])
 })
 
 test('a pin shared by duplicate labels is left alone and explained', async () => {
   const target = session('herdr', 'w1', 'api')
-  const config = { ...getDefaultConfig('/fixture'), pinnedSessions: ['api'] }
+  const config = { ...getDefaultConfig('/fixture'), pinnedSessions: [PinnedSession.named('api')] }
 
   const backend = renameBackend('herdr', async (ref: WorkspaceRef) => ({
     ...ref,

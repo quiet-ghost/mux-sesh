@@ -20,7 +20,7 @@ interface ExecuteCommandContext {
   requestMarkedClose: () => Promise<void>
   toggleMark: (item: Item) => void
   markedItems: ReadonlyMap<string, Item>
-  togglePinnedSession: (sessionName: string) => Promise<void>
+  togglePinnedSession: (item: Item) => Promise<void>
   setAppMode: (mode: AppMode) => void
   setViewMode: (mode: ViewMode) => void
   setAllItems: (items: Item[]) => void
@@ -103,7 +103,7 @@ export async function executeCommand(commandID: CommandId, ctx: ExecuteCommandCo
         (target.kind === 'session' || target.kind === 'configured')
       ) {
         ctx.closeModal()
-        await ctx.togglePinnedSession(target.item.title)
+        await ctx.togglePinnedSession(target.item)
       }
 
       return

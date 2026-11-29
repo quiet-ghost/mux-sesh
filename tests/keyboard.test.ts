@@ -167,7 +167,9 @@ describe('keyboard shortcuts', () => {
 
     handleNormalMode({ name: 'f', ctrl: true }, ctx, 'vim')
 
-    expect(ctx.togglePinnedSession).toHaveBeenCalledWith('session-1')
+    expect(ctx.togglePinnedSession).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'session-1' })
+    )
   })
 
   test('enters agents manage mode from standard search prefix action', () => {

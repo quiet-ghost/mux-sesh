@@ -3,6 +3,7 @@ import * as Schema from 'effect/Schema'
 import type {
   Config,
   IconConfig,
+  PinnedSession as PinnedSessionEntry,
   ProjectProfile,
   ProjectWildcard,
   SessionDefaults,
@@ -12,6 +13,7 @@ import {
   BackendChoice,
   ColorSchemeChoice,
   Flag,
+  HerdrPinDocument,
   KeybindChoice,
   NonEmptyText,
   PositiveInteger,
@@ -19,6 +21,7 @@ import {
   ZoxideChoice,
 } from './config-document'
 import { getHomeDir } from './paths'
+import { PinnedSession } from './pinned-sessions'
 import { aliasThemeID, DEFAULT_COLOR_SCHEME, DEFAULT_THEME_ID } from '../styles/theme-ids'
 
 const DEFAULT_EDITOR = 'nvim'
@@ -50,6 +53,7 @@ type DocumentValue = Schema.Json | undefined
 const isRecord = Schema.is(Schema.JsonObject)
 const isJsonArray = Schema.is(Schema.Array(Schema.Json))
 const isNonEmptyText = Schema.is(NonEmptyText)
+const isHerdrPin = Schema.is(HerdrPinDocument)
 
 // Reads a value the config schema accepts. The document may not have been checked (tests and
 // direct callers pass raw JSON), so a value the schema rejects reads as unset, not as an error.
@@ -78,6 +82,36 @@ function asStringArray(value: DocumentValue): string[] | undefined {
   return strings.length > 0 ? strings : undefined
 }
 
+// A string pins by name and a Herdr pin object by workspace ID; other entries are skipped, and a
+// list with no usable pin reads as unset.
+function asPinnedSessions(value: DocumentValue): PinnedSessionEntry[] | undefined {
+  if (!isJsonArray(value)) {
+    return undefined
+  }
+
+  const pins = PinnedSession.unique(
+    value.flatMap(entry => {
+      if (isNonEmptyText(entry)) return [PinnedSession.named(entry)]
+
+      if (isHerdrPin(entry))
+        return [PinnedSession.herdrWorkspace(entry.herdr_workspace, entry.name)]
+
+      return []
+    })
+  )
+
+  return pins.length > 0 ? pins : undefined
+}
+
+function serializePinnedSession(pin: PinnedSessionEntry) {
+  switch (pin.kind) {
+    case 'name':
+      return pin.name
+    case 'herdr':
+      return { herdr_workspace: pin.workspaceId, name: pin.name }
+  }
+}
+
 // The snake_case key wins; the camelCase alias is read only when snake_case is absent or unusable.
 function aliased<T>(
   fields: Schema.JsonObject,
@@ -86,26 +120,6 @@ function aliased<T>(
   read: (value: DocumentValue) => T | undefined
 ): T | undefined {
   return read(fields[snake]) ?? read(fields[camel])
-}
-
-function uniqueStrings(values?: string[]): string[] | undefined {
-  if (!values || values.length === 0) {
-    return undefined
-  }
-
-  const seen = new Set<string>()
-
-  const unique = values.filter(value => {
-    if (seen.has(value)) {
-      return false
-    }
-
-    seen.add(value)
-
-    return true
-  })
-
-  return unique.length > 0 ? unique : undefined
 }
 
 export function expandHomePath(value: string, homeDir: string): string {
@@ -372,7 +386,7 @@ export function normalizeConfig(rawConfig: Schema.Json, homeDir = getHomeDir()):
     aliased(raw, 'hidden_sessions', 'hiddenSessions', asStringArray) ?? defaultConfig.hiddenSessions
 
   const pinnedSessions =
-    uniqueStrings(aliased(raw, 'pinned_sessions', 'pinnedSessions', asStringArray)) ??
+    aliased(raw, 'pinned_sessions', 'pinnedSessions', asPinnedSessions) ??
     defaultConfig.pinnedSessions
 
   const icons = normalizeIcons(raw.icons) ?? defaultConfig.icons
@@ -469,7 +483,7 @@ export function serializeConfig(config: Config) {
     search_history: config.searchHistory,
     dir_length: config.dirLength,
     hidden_sessions: config.hiddenSessions,
-    pinned_sessions: config.pinnedSessions,
+    pinned_sessions: config.pinnedSessions?.map(serializePinnedSession),
     icons: config.icons,
     default_session: config.defaultSession
       ? {
